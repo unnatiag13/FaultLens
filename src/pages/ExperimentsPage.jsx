@@ -41,7 +41,10 @@ export function ExperimentsPage() {
   }, []);
 
   const filteredExperiments = experiments.filter((exp) => {
-    const matchesFault = filterFault === 'ALL' || exp.faultType === filterFault;
+    const matchesFault =
+      filterFault === 'ALL' ||
+      exp.faultType === filterFault ||
+      (filterFault === 'Custom Fault' && (exp.faultType === 'Custom Fault' || exp.faultType === 'custom' || Boolean(exp.customFault)));
     const matchesSearch =
       !searchQuery ||
       exp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -92,7 +95,7 @@ export function ExperimentsPage() {
 
         <div className="flex items-center gap-1.5 text-xs font-mono">
           <span className="text-stone-400 text-[11px]">Fault Type:</span>
-          {['ALL', 'Service Failure', 'High Latency', 'Database Failure'].map((f) => (
+          {['ALL', 'Service Failure', 'High Latency', 'HTTP/API Failure', 'Database Failure', 'Custom Fault'].map((f) => (
             <button
               key={f}
               onClick={() => setFilterFault(f)}
@@ -156,7 +159,7 @@ export function ExperimentsPage() {
                     </td>
 
                     <td className="py-4 px-4 text-stone-500 text-[11px]">
-                      {exp.faultType}
+                      {exp.customFault ? `Custom: ${exp.customFault.name}` : exp.faultType}
                     </td>
 
                     <td className="py-4 px-4">

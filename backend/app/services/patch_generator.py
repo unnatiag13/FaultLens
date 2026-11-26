@@ -1,6 +1,6 @@
 import difflib
 import re
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Tuple, Optional
 
 from app.models.remediation import RemediationResponse, SuggestedPatch, ReviewRecord
 from app.services.rca_engine import generate_root_cause_analysis
@@ -28,14 +28,24 @@ def _detect_language(runtime: str) -> str:
     return "python"
 
 
-def _classify_fault(fault_type: str, target_service_type: str) -> str:
+def _classify_fault(fault_type: str, target_service_type: str, custom_category: Optional[str] = None) -> str:
+    if custom_category:
+        cc = custom_category.lower()
+        if any(tok in cc for tok in ("database", "db", "pool")):
+            return "database_failure"
+        if any(tok in cc for tok in ("http", "503", "api", "code")):
+            return "http_api_failure"
+        if any(tok in cc for tok in ("process", "termination", "kill")):
+            return "service_failure"
+        return "high_latency"
+
     ft = (fault_type or "").lower()
     st = (target_service_type or "").lower()
     if any(tok in ft for tok in ("database", "db", "postgres", "mysql", "mongo", "redis", "pool")) or (
         "database" in st and "latency" not in ft
     ):
         return "database_failure"
-    if any(tok in ft for tok in ("latency", "delay", "slow", "timeout")):
+    if any(tok in ft for tok in ("latency", "delay", "slow", "timeout", "packet", "cpu", "memory")):
         return "high_latency"
     if any(tok in ft for tok in ("http", "503", "502", "500", "504", "api", "gateway")):
         return "http_api_failure"
@@ -582,7 +592,12 @@ def generate_code_patch(experiment_id: str) -> RemediationResponse:
     caller_svc = service_map.get(primary_caller_id, {})
     runtime = caller_svc.get("runtime") or rca.rootCauseService.runtime or "Python 3.11 / FastAPI"
     language = _detect_language(runtime)
-    fault_category = _classify_fault(rca.faultType, rca.rootCauseService.type)
+    exp_rec = store_instance.get_experiment_by_id(rca.experimentId)
+    custom_cat = None
+    if exp_rec and exp_rec.get("customFault"):
+        custom_cat = exp_rec["customFault"].get("category") or exp_rec.get("customCategory")
+
+    fault_category = _classify_fault(rca.faultType, rca.rootCauseService.type, custom_category=custom_cat)
 
     target_file, patch_title, before_code, after_code = _generate_patch_template(
         fault_category=fault_category,

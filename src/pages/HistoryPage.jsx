@@ -56,7 +56,10 @@ export function HistoryPage() {
       exp.name.toLowerCase().includes(search.toLowerCase()) ||
       exp.targetServiceName.toLowerCase().includes(search.toLowerCase());
     const matchesApp = appFilter === 'ALL' || exp.applicationId === appFilter;
-    const matchesFault = faultFilter === 'ALL' || exp.faultType === faultFilter;
+    const matchesFault =
+      faultFilter === 'ALL' ||
+      exp.faultType === faultFilter ||
+      (faultFilter === 'Custom Fault' && (exp.faultType === 'Custom Fault' || exp.faultType === 'custom' || Boolean(exp.customFault)));
     const matchesSeverity = severityFilter === 'ALL' || exp.severity === severityFilter;
 
     return matchesSearch && matchesApp && matchesFault && matchesSeverity;
@@ -138,6 +141,7 @@ export function HistoryPage() {
               <option value="High Latency">High Latency</option>
               <option value="HTTP/API Failure">HTTP/API Failure</option>
               <option value="Database Failure">Database Failure</option>
+              <option value="Custom Fault">Custom Fault</option>
             </select>
           </div>
 
@@ -211,7 +215,7 @@ export function HistoryPage() {
                     </td>
 
                     <td className="py-4 px-4 text-stone-500 text-[11px]">
-                      {exp.faultType}
+                      {exp.customFault ? `Custom: ${exp.customFault.name}` : exp.faultType}
                     </td>
 
                     <td className="py-4 px-4">

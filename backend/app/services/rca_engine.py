@@ -46,6 +46,7 @@ def calculate_explainable_confidence(
     fault_type: str,
     target_service_type: str,
     unaffected_count: int,
+    custom_category: Optional[str] = None,
 ) -> Tuple[float, str, str, Dict[str, Any]]:
     """
     Calculates a fully explainable confidence score (0-100%) based on 5 verification signals:
@@ -85,7 +86,21 @@ def calculate_explainable_confidence(
     st_lower = target_service_type.lower()
     ft_lower = fault_type.lower()
 
-    if "database" in ft_lower or "db" in ft_lower:
+    if custom_category:
+        cc_lower = custom_category.lower()
+        if "resource" in cc_lower or "cpu" in cc_lower or "memory" in cc_lower:
+            s4_desc = "Resource exhaustion (CPU/Memory) corroborated by process thread saturation and telemetry spikes"
+        elif "packet" in cc_lower or "loss" in cc_lower:
+            s4_desc = "Synthetic packet drop rate corroborated by TCP retransmission timers and socket drop rate"
+        elif "latency" in cc_lower:
+            s4_desc = "Custom network latency delay corroborated by TCP read timeouts and response lag"
+        elif "http" in cc_lower:
+            s4_desc = "Custom synthetic HTTP error codes corroborated by reverse-proxy and gateway ingress"
+        elif "database" in cc_lower:
+            s4_desc = "Database perturbation corroborated by pool lease exhaustion and connection timeouts"
+        else:
+            s4_desc = f"Custom fault ({custom_category}) telemetry signature directly verified on target service"
+    elif "database" in ft_lower or "db" in ft_lower:
         if "database" in st_lower or "db" in st_lower:
             s4_desc = "Database connection pool exhaustion signature directly corroborated by database service profile"
         else:
@@ -385,6 +400,21 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
     timestamp = experiment.get("timestamp") or "Recently"
     duration = experiment.get("duration", 60)
 
+    # Custom fault extraction
+    custom_fault = experiment.get("customFault")
+    custom_name = custom_fault.get("name") if custom_fault else None
+    custom_cat = (
+        custom_fault.get("categoryDisplay")
+        or custom_fault.get("category")
+        if custom_fault
+        else None
+    )
+    display_fault_name = (
+        f"Custom Fault: {custom_name} ({custom_cat})"
+        if custom_fault and custom_name
+        else fault_type
+    )
+
     # 3. Locate Target Service Metadata
     target_svc = next((s for s in services if s.get("id") == target_id), None)
     target_in_graph = target_svc is not None
@@ -608,6 +638,7 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         fault_type=fault_type,
         target_service_type=svc_type,
         unaffected_count=len(unaffected_services),
+        custom_category=custom_cat,
     )
 
     # 12. Validated Evidence Checklist Generation
@@ -616,7 +647,7 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
             id="ev-1",
             title="Controlled fault injection confirmed",
             description=(
-                f"Synthetic {fault_type} ({severity} severity) injected into target service '{target_name}' "
+                f"Synthetic {display_fault_name} ({severity} severity) injected into target service '{target_name}' "
                 f"(Container: {container_id}, Port: {port}) at {timestamp}."
             ),
             status="verified",
@@ -656,7 +687,7 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
             id="ev-5",
             title="Telemetry and protocol signature match",
             description=(
-                f"Observed error and latency surge matches characteristic {fault_type} signature on {protocol} "
+                f"Observed error and latency surge matches characteristic {display_fault_name} signature on {protocol} "
                 f"under synchronous socket wait conditions."
             ),
             status="verified",
@@ -678,15 +709,19 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
     recommendations = generate_recommendations(
         target_name=target_name,
         target_id=target_id,
-        fault_type=fault_type,
+        fault_type=display_fault_name if custom_fault else fault_type,
         caller_names=caller_names,
         caller_ids=caller_ids,
     )
 
     # 14. Synthesis Explanations
-    probable_root_cause = f"{target_name} {fault_type}"
+    if custom_fault and custom_name:
+        probable_root_cause = f"{target_name} Custom Fault: {custom_name}"
+    else:
+        probable_root_cause = f"{target_name} {fault_type}"
+
     summary = (
-        f"Fault cascade initiated by simulated {fault_type} in {target_name} ({svc_type}). "
+        f"Fault cascade initiated by simulated {display_fault_name} in {target_name} ({svc_type}). "
         f"Unhandled dependency socket timeouts in downstream caller(s) "
         f"({', '.join(caller_names[:2]) or 'callers'}) propagated through the topology to ingress endpoints."
     )
@@ -707,7 +742,7 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         targetServiceId=target_id,
         targetServiceName=target_name,
         probableRootCause=probable_root_cause,
-        faultType=fault_type,
+        faultType=display_fault_name if custom_fault else fault_type,
         severity=severity,
         confidence=conf_str,
         confidenceScore=conf_score,

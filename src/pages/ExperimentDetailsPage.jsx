@@ -217,7 +217,18 @@ export function ExperimentDetailsPage() {
               <Radio className="w-4 h-4 text-rose-500 animate-pulse" />
               <span>{experiment?.targetServiceName || 'Payment Service'}</span>
             </p>
-            <span className="text-xs text-rose-600 font-mono">{experiment?.faultType}</span>
+            <span className="text-xs text-rose-600 font-mono font-medium block">
+              {experiment?.customFault
+                ? `Custom: ${experiment?.customFault.name} (${experiment?.customCategory || experiment?.customFault.categoryDisplay || experiment?.customFault.category})`
+                : experiment?.faultType}
+            </span>
+            {experiment?.customFault?.parameters && (
+              <span className="text-[10px] text-stone-400 font-mono block">
+                {Object.entries(experiment.customFault.parameters)
+                  .map(([k, v]) => `${k}: ${v}`)
+                  .join(' • ')}
+              </span>
+            )}
           </div>
 
           <div className="space-y-1 pt-4 sm:pt-0">
