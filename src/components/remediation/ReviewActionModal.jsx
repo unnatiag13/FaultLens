@@ -53,50 +53,50 @@ export function ReviewActionModal({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Decision Selector */}
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-2">
+          <label className="block text-xs font-medium text-stone-600 mb-2">
             Review Outcome
           </label>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => setDecision('Approve')}
-              className={`p-3 rounded-lg border text-center transition-all ${
+              className={`p-3 rounded-xl border text-center transition-all ${
                 decision === 'Approve'
-                  ? 'border-emerald-600 bg-emerald-950/40 text-emerald-300 font-semibold shadow-sm'
-                  : 'border-slate-800 bg-space-950 text-slate-400 hover:text-white'
+                  ? 'border-emerald-400 bg-emerald-50 text-emerald-800 font-semibold shadow-sm'
+                  : 'border-stone-200 bg-white text-stone-500 hover:text-stone-800'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-emerald-500" />
               <span className="text-xs block">Approve</span>
-              <span className="text-[10px] text-slate-500 font-mono">Stage testing</span>
+              <span className="text-[10px] text-stone-400 font-mono">Stage testing</span>
             </button>
 
             <button
               type="button"
               onClick={() => setDecision('Modify')}
-              className={`p-3 rounded-lg border text-center transition-all ${
+              className={`p-3 rounded-xl border text-center transition-all ${
                 decision === 'Modify'
-                  ? 'border-amber-600 bg-amber-950/40 text-amber-300 font-semibold shadow-sm'
-                  : 'border-slate-800 bg-space-950 text-slate-400 hover:text-white'
+                  ? 'border-amber-400 bg-amber-50 text-amber-800 font-semibold shadow-sm'
+                  : 'border-stone-200 bg-white text-stone-500 hover:text-stone-800'
               }`}
             >
-              <Edit3 className="w-4 h-4 mx-auto mb-1 text-amber-400" />
+              <Edit3 className="w-4 h-4 mx-auto mb-1 text-amber-500" />
               <span className="text-xs block">Modify</span>
-              <span className="text-[10px] text-slate-500 font-mono">Request changes</span>
+              <span className="text-[10px] text-stone-400 font-mono">Request changes</span>
             </button>
 
             <button
               type="button"
               onClick={() => setDecision('Reject')}
-              className={`p-3 rounded-lg border text-center transition-all ${
+              className={`p-3 rounded-xl border text-center transition-all ${
                 decision === 'Reject'
-                  ? 'border-rose-600 bg-rose-950/40 text-rose-300 font-semibold shadow-sm'
-                  : 'border-slate-800 bg-space-950 text-slate-400 hover:text-white'
+                  ? 'border-rose-400 bg-rose-50 text-rose-800 font-semibold shadow-sm'
+                  : 'border-stone-200 bg-white text-stone-500 hover:text-stone-800'
               }`}
             >
-              <XCircle className="w-4 h-4 mx-auto mb-1 text-rose-400" />
+              <XCircle className="w-4 h-4 mx-auto mb-1 text-rose-500" />
               <span className="text-xs block">Reject</span>
-              <span className="text-[10px] text-slate-500 font-mono">Dismiss patch</span>
+              <span className="text-[10px] text-stone-400 font-mono">Dismiss patch</span>
             </button>
           </div>
         </div>
@@ -119,8 +119,8 @@ export function ReviewActionModal({
           placeholder="e.g. Verified circuit breaker parameters with architecture guidelines. Exponential backoff capped at 2.0s matches our SLA."
         />
 
-        <div className="p-3 bg-space-950 rounded-lg border border-slate-800 flex items-start gap-2.5 text-xs text-slate-400">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+        <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 flex items-start gap-2.5 text-xs text-stone-500">
+          <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
           <p className="text-[11px] leading-relaxed">
             Approving this patch designates it for sandbox integration branch PR creation. FaultLens will not autonomously apply modifications to production repositories.
           </p>

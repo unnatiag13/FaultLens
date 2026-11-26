@@ -8,16 +8,8 @@ import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/ui/Loading';
 import { analysisService } from '../services/analysisService';
 import {
-  Zap,
-  ArrowRight,
   HelpCircle,
-  Sparkles,
-  AlertTriangle,
-  Radio,
-  Clock,
-  Activity,
-  Layers,
-  ShieldAlert
+  Sparkles
 } from 'lucide-react';
 
 export function ImpactAnalysisPage() {
@@ -53,7 +45,6 @@ export function ImpactAnalysisPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Header */}
       <PageHeader
         title="Experiment Impact Analysis"
         subtitle="Blast radius assessment: Track how injected faults cascade across inter-service dependencies to end-user traffic."
@@ -84,42 +75,39 @@ export function ImpactAnalysisPage() {
       />
 
       {/* SUMMARY BANNER */}
-      <div className="bg-panel border border-slate-800/80 rounded-xl p-5 shadow-sm">
+      <div className="bg-white border border-stone-200 rounded-2xl p-5 shadow-card">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
           <div>
-            <span className="text-slate-500 uppercase text-[10px] block">Fault Injected</span>
-            <span className="font-bold text-white text-sm">{data?.faultInjected.serviceName}</span>
+            <span className="text-stone-400 uppercase text-[10px] block">Fault Injected</span>
+            <span className="font-bold text-stone-900 text-sm">{data?.faultInjected.serviceName}</span>
           </div>
           <div>
-            <span className="text-slate-500 uppercase text-[10px] block">Fault Type</span>
-            <span className="text-rose-400 font-semibold">{data?.faultInjected.faultType}</span>
+            <span className="text-stone-400 uppercase text-[10px] block">Fault Type</span>
+            <span className="text-rose-600 font-semibold">{data?.faultInjected.faultType}</span>
           </div>
           <div>
-            <span className="text-slate-500 uppercase text-[10px] block">Severity</span>
-            <span className="text-amber-400 font-semibold">{data?.faultInjected.severity}</span>
+            <span className="text-stone-400 uppercase text-[10px] block">Severity</span>
+            <span className="text-amber-600 font-semibold">{data?.faultInjected.severity}</span>
           </div>
           <div>
-            <span className="text-slate-500 uppercase text-[10px] block">Experiment Result</span>
-            <span className="text-rose-400 font-bold">{data?.result}</span>
+            <span className="text-stone-400 uppercase text-[10px] block">Experiment Result</span>
+            <span className="text-rose-600 font-bold">{data?.result}</span>
           </div>
         </div>
       </div>
 
-      {/* MAIN TWO-COLUMN SECTION: PROPAGATION FLOW & AFFECTED SERVICES */}
+      {/* MAIN TWO-COLUMN SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Visual Propagation Chain */}
-        <div className="lg:col-span-6 bg-panel border border-slate-800/80 rounded-xl p-5 shadow-sm">
-          <div className="border-b border-slate-800 pb-3 mb-4">
-            <h3 className="text-sm font-semibold text-white">Failure Propagation Flow</h3>
-            <p className="text-xs text-slate-400">Directional blast radius from origin fault to user impact</p>
+        <div className="lg:col-span-6 bg-white border border-stone-200 rounded-2xl p-5 shadow-card">
+          <div className="border-b border-stone-100 pb-3 mb-4">
+            <h3 className="text-sm font-semibold text-stone-900">Failure Propagation Flow</h3>
+            <p className="text-xs text-stone-500">Directional blast radius from origin fault to user impact</p>
           </div>
 
           <ImpactPropagationFlow propagationPath={data?.propagationPath} />
         </div>
 
-        {/* Right: Affected Services Breakdown & Comparison */}
         <div className="lg:col-span-6 space-y-6">
-          {/* Affected Services Cards */}
           <Card>
             <CardHeader>
               <CardTitle>Affected Services Breakdown</CardTitle>
@@ -135,20 +123,20 @@ export function ImpactAnalysisPage() {
                 return (
                   <div
                     key={svc.name}
-                    className="p-3.5 rounded-lg bg-space-950 border border-slate-800 space-y-1.5"
+                    className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white">{svc.name}</span>
+                      <span className="text-xs font-bold text-stone-900">{svc.name}</span>
                       <Badge variant={badgeVariant} size="sm">
                         {svc.tier.toUpperCase()}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-slate-400 font-mono leading-relaxed">
+                    <p className="text-[11px] text-stone-500 font-mono leading-relaxed">
                       {svc.detail}
                     </p>
-                    <div className="flex items-center gap-4 text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800/60">
-                      <span>Error Rate: <strong className="text-slate-300">{svc.errorRate}</strong></span>
-                      <span>Latency: <strong className="text-slate-300">{svc.latency}</strong></span>
+                    <div className="flex items-center gap-4 text-[10px] font-mono text-stone-400 pt-1 border-t border-stone-200/70">
+                      <span>Error Rate: <strong className="text-stone-700">{svc.errorRate}</strong></span>
+                      <span>Latency: <strong className="text-stone-700">{svc.latency}</strong></span>
                     </div>
                   </div>
                 );
@@ -156,7 +144,6 @@ export function ImpactAnalysisPage() {
             </CardContent>
           </Card>
 
-          {/* Before vs After Telemetry Comparison Table */}
           <Card>
             <CardHeader>
               <CardTitle>Telemetry: Before vs After Experiment</CardTitle>
@@ -166,37 +153,37 @@ export function ImpactAnalysisPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs font-mono">
                   <thead>
-                    <tr className="border-b border-slate-800 text-slate-500 text-[11px]">
+                    <tr className="border-b border-stone-200 text-stone-400 text-[11px]">
                       <th className="pb-2 font-medium">Metric</th>
                       <th className="pb-2 font-medium">Baseline (Pre-fault)</th>
                       <th className="pb-2 font-medium">Experiment Window</th>
                       <th className="pb-2 font-medium text-right">Delta</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-stone-100">
                     <tr>
-                      <td className="py-2.5 font-sans text-slate-300">Error Rate</td>
-                      <td className="py-2.5 text-emerald-400">{data?.metricsComparison.errorRate.before}</td>
-                      <td className="py-2.5 text-rose-400 font-bold">{data?.metricsComparison.errorRate.during}</td>
-                      <td className="py-2.5 text-right text-rose-400 font-bold">{data?.metricsComparison.errorRate.delta}</td>
+                      <td className="py-2.5 font-sans text-stone-700">Error Rate</td>
+                      <td className="py-2.5 text-emerald-600">{data?.metricsComparison.errorRate.before}</td>
+                      <td className="py-2.5 text-rose-600 font-bold">{data?.metricsComparison.errorRate.during}</td>
+                      <td className="py-2.5 text-right text-rose-600 font-bold">{data?.metricsComparison.errorRate.delta}</td>
                     </tr>
                     <tr>
-                      <td className="py-2.5 font-sans text-slate-300">P99 Latency</td>
-                      <td className="py-2.5 text-slate-300">{data?.metricsComparison.responseTime.before}</td>
-                      <td className="py-2.5 text-amber-300 font-bold">{data?.metricsComparison.responseTime.during}</td>
-                      <td className="py-2.5 text-right text-amber-400 font-bold">{data?.metricsComparison.responseTime.delta}</td>
+                      <td className="py-2.5 font-sans text-stone-700">P99 Latency</td>
+                      <td className="py-2.5 text-stone-600">{data?.metricsComparison.responseTime.before}</td>
+                      <td className="py-2.5 text-amber-600 font-bold">{data?.metricsComparison.responseTime.during}</td>
+                      <td className="py-2.5 text-right text-amber-600 font-bold">{data?.metricsComparison.responseTime.delta}</td>
                     </tr>
                     <tr>
-                      <td className="py-2.5 font-sans text-slate-300">Failed Checkouts</td>
-                      <td className="py-2.5 text-slate-400">{data?.metricsComparison.requestFailures.before}</td>
-                      <td className="py-2.5 text-rose-400 font-bold">{data?.metricsComparison.requestFailures.during}</td>
-                      <td className="py-2.5 text-right text-rose-400 font-bold">{data?.metricsComparison.requestFailures.delta}</td>
+                      <td className="py-2.5 font-sans text-stone-700">Failed Checkouts</td>
+                      <td className="py-2.5 text-stone-500">{data?.metricsComparison.requestFailures.before}</td>
+                      <td className="py-2.5 text-rose-600 font-bold">{data?.metricsComparison.requestFailures.during}</td>
+                      <td className="py-2.5 text-right text-rose-600 font-bold">{data?.metricsComparison.requestFailures.delta}</td>
                     </tr>
                     <tr>
-                      <td className="py-2.5 font-sans text-slate-300">Throughput</td>
-                      <td className="py-2.5 text-slate-300">{data?.metricsComparison.throughput.before}</td>
-                      <td className="py-2.5 text-slate-300">{data?.metricsComparison.throughput.during}</td>
-                      <td className="py-2.5 text-right text-amber-400 font-bold">{data?.metricsComparison.throughput.delta}</td>
+                      <td className="py-2.5 font-sans text-stone-700">Throughput</td>
+                      <td className="py-2.5 text-stone-600">{data?.metricsComparison.throughput.before}</td>
+                      <td className="py-2.5 text-stone-600">{data?.metricsComparison.throughput.during}</td>
+                      <td className="py-2.5 text-right text-amber-600 font-bold">{data?.metricsComparison.throughput.delta}</td>
                     </tr>
                   </tbody>
                 </table>

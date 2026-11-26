@@ -11,12 +11,12 @@ export function EmptyState({
   className = '',
 }) {
   return (
-    <div className={`flex flex-col items-center justify-center p-12 text-center bg-panel/60 border border-slate-800/80 rounded-xl ${className}`}>
-      <div className="w-12 h-12 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center text-slate-400 mb-4 shadow-inner">
+    <div className={`flex flex-col items-center justify-center p-12 text-center bg-white border border-stone-200 rounded-2xl shadow-card ${className}`}>
+      <div className="w-12 h-12 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-400 mb-4">
         <Icon className="w-6 h-6" />
       </div>
-      <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
-      <p className="text-xs text-slate-400 max-w-sm mt-1 mb-5 leading-relaxed">
+      <h3 className="text-sm font-semibold text-stone-700">{title}</h3>
+      <p className="text-xs text-stone-400 max-w-sm mt-1 mb-5 leading-relaxed">
         {description}
       </p>
       {actionLabel && onAction && (

@@ -1,22 +1,21 @@
 import React from 'react';
-import { Clock, CheckCircle2, AlertTriangle, XCircle, Flame, ShieldCheck } from 'lucide-react';
 
 export function IncidentTimeline({ timeline = [] }) {
   return (
-    <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-800">
+    <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-200">
       {timeline.map((item, idx) => {
-        let dotColor = 'bg-slate-500 ring-slate-800';
-        let badgeStyle = 'bg-slate-800 text-slate-300 border-slate-700';
+        let dotColor = 'bg-stone-400 ring-stone-100';
+        let badgeStyle = 'bg-stone-100 text-stone-600 border-stone-200';
 
         if (item.type === 'critical') {
-          dotColor = 'bg-rose-500 ring-rose-950';
-          badgeStyle = 'bg-rose-950/80 text-rose-300 border-rose-800/80';
+          dotColor = 'bg-rose-500 ring-rose-100';
+          badgeStyle = 'bg-rose-50 text-rose-700 border-rose-200';
         } else if (item.type === 'warning') {
-          dotColor = 'bg-amber-500 ring-amber-950';
-          badgeStyle = 'bg-amber-950/80 text-amber-300 border-amber-800/80';
+          dotColor = 'bg-amber-500 ring-amber-100';
+          badgeStyle = 'bg-amber-50 text-amber-700 border-amber-200';
         } else if (item.type === 'system') {
-          dotColor = 'bg-cyan-500 ring-cyan-950';
-          badgeStyle = 'bg-cyan-950/80 text-cyan-300 border-cyan-800/80';
+          dotColor = 'bg-teal-500 ring-teal-100';
+          badgeStyle = 'bg-teal-50 text-teal-700 border-teal-200';
         }
 
         return (
@@ -27,19 +26,19 @@ export function IncidentTimeline({ timeline = [] }) {
             />
 
             {/* Content Card */}
-            <div className="bg-space-950/80 border border-slate-800/80 rounded-lg p-3 hover:border-slate-700 transition-colors">
+            <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-slate-200">{item.time}</span>
-                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded border uppercase ${badgeStyle}`}>
+                  <span className="font-mono text-xs font-semibold text-stone-800">{item.time}</span>
+                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-md border uppercase ${badgeStyle}`}>
                     {item.badge}
                   </span>
                 </div>
               </div>
 
-              <h5 className="text-xs font-medium text-slate-100">{item.event}</h5>
+              <h5 className="text-xs font-medium text-stone-800">{item.event}</h5>
               {item.detail && (
-                <p className="text-[11px] text-slate-400 mt-1 font-mono leading-relaxed">
+                <p className="text-[11px] text-stone-500 mt-1 font-mono leading-relaxed">
                   {item.detail}
                 </p>
               )}

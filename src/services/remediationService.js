@@ -1,44 +1,41 @@
-import { MOCK_REMEDIATION } from '../data/mockData';
+const API_URL = '/api/v1/remediation';
 
-const REVIEW_STORAGE_KEY = 'faultlens_remediation_reviews';
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
 
-function getStoredReviews() {
-  try {
-    const raw = localStorage.getItem(REVIEW_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {
-    // fallback
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.detail || `Request failed with status ${response.status}`);
   }
-  return {};
+
+  return response.json();
 }
 
 export const remediationService = {
-  async getRemediation(experimentId = 'exp-101') {
-    // FastAPI: GET /api/remediation/:experimentId
-    await new Promise((r) => setTimeout(r, 200));
-    const reviews = getStoredReviews();
-    const reviewData = reviews[experimentId];
-
-    return {
-      ...MOCK_REMEDIATION,
-      reviewStatus: reviewData ? reviewData.status : 'Pending Developer Review',
-      reviewDetails: reviewData || null,
-    };
+  async getRemediation(experimentId = null) {
+    const url = experimentId
+      ? `${API_URL}/${encodeURIComponent(experimentId)}`
+      : API_URL;
+    return apiRequest(url);
   },
 
   async submitDeveloperReview(experimentId, { decision, notes, reviewerName }) {
-    // FastAPI: POST /api/remediation/:experimentId/review
-    await new Promise((r) => setTimeout(r, 300));
-    const reviews = getStoredReviews();
-    const record = {
-      decision, // 'Approved' | 'Modified' | 'Rejected'
-      status: decision === 'Approved' ? 'Approved for Staging Deployment' : decision === 'Modified' ? 'Revision Requested' : 'Rejected by Developer',
-      notes: notes || '',
-      reviewer: reviewerName || 'Alex Rivera (SRE)',
-      reviewedAt: new Date().toISOString(),
-    };
-    reviews[experimentId] = record;
-    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviews));
-    return record;
-  }
+    if (!experimentId) {
+      throw new Error('Experiment ID is required to submit a developer review');
+    }
+    return apiRequest(`${API_URL}/${encodeURIComponent(experimentId)}/review`, {
+      method: 'POST',
+      body: JSON.stringify({
+        decision,
+        notes: notes || '',
+        reviewerName: reviewerName || 'Alex Rivera (SRE)',
+      }),
+    });
+  },
 };

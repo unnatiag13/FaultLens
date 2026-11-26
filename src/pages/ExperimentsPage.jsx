@@ -5,22 +5,15 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/ui/Loading';
 import { EmptyState } from '../components/ui/EmptyState';
-import { useApp } from '../context/AppContext';
 import { experimentService } from '../services/experimentService';
 import {
   Flame,
   PlusCircle,
-  Clock,
-  Radio,
-  Zap,
-  CheckCircle2,
   ChevronRight,
-  Filter,
   Search
 } from 'lucide-react';
 
 export function ExperimentsPage() {
-  const { selectedApp } = useApp();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -83,30 +76,30 @@ export function ExperimentsPage() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="p-3 bg-panel border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="p-3 bg-white border border-stone-200 rounded-2xl shadow-card flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 flex-1 max-w-sm">
           <div className="relative w-full">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400" />
             <input
               type="text"
               placeholder="Search experiments by name or service..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-space-950 rounded-lg border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-primary"
+              className="w-full pl-8 pr-3 py-1.5 bg-stone-50 rounded-xl border border-stone-200 text-xs text-stone-700 placeholder-stone-400 focus:outline-none focus:border-brand-primary"
             />
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 text-xs font-mono">
-          <span className="text-slate-500 text-[11px]">Fault Type:</span>
+          <span className="text-stone-400 text-[11px]">Fault Type:</span>
           {['ALL', 'Service Failure', 'High Latency', 'Database Failure'].map((f) => (
             <button
               key={f}
               onClick={() => setFilterFault(f)}
               className={`px-2.5 py-1 rounded-lg text-[11px] transition-colors ${
                 filterFault === f
-                  ? 'bg-slate-700 text-white font-medium'
-                  : 'bg-space-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  ? 'bg-stone-800 text-white font-medium'
+                  : 'bg-stone-50 text-stone-500 hover:text-stone-800 border border-stone-200'
               }`}
             >
               {f}
@@ -125,11 +118,11 @@ export function ExperimentsPage() {
           onAction={() => navigate('/experiments/new')}
         />
       ) : (
-        <div className="bg-panel border border-slate-800/80 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-card">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="bg-space-900/60 border-b border-slate-800 text-slate-400 text-[11px]">
+                <tr className="bg-stone-50 border-b border-stone-200 text-stone-500 text-[11px]">
                   <th className="py-3 px-4 font-semibold">Experiment</th>
                   <th className="py-3 px-4 font-semibold">Application</th>
                   <th className="py-3 px-4 font-semibold">Target Service</th>
@@ -140,35 +133,35 @@ export function ExperimentsPage() {
                   <th className="py-3 px-4 font-semibold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-stone-100">
                 {filteredExperiments.map((exp) => (
                   <tr
                     key={exp.id}
                     onClick={() => navigate(`/experiments/${exp.id}`)}
-                    className="hover:bg-slate-900/50 cursor-pointer transition-colors group"
+                    className="hover:bg-stone-50 cursor-pointer transition-colors group"
                   >
-                    <td className="py-4 px-4 font-sans font-medium text-slate-200 group-hover:text-brand-cyan">
+                    <td className="py-4 px-4 font-sans font-medium text-stone-800 group-hover:text-brand-primary">
                       <div className="flex items-center gap-2">
-                        <Flame className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                        <Flame className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                         <span className="truncate max-w-[200px]">{exp.name}</span>
                       </div>
                     </td>
 
-                    <td className="py-4 px-4 text-slate-300">
+                    <td className="py-4 px-4 text-stone-600">
                       {exp.applicationName}
                     </td>
 
-                    <td className="py-4 px-4 text-slate-200 font-semibold">
+                    <td className="py-4 px-4 text-stone-800 font-semibold">
                       {exp.targetServiceName}
                     </td>
 
-                    <td className="py-4 px-4 text-slate-400 text-[11px]">
+                    <td className="py-4 px-4 text-stone-500 text-[11px]">
                       {exp.faultType}
                     </td>
 
                     <td className="py-4 px-4">
                       <span className={`text-[11px] font-semibold ${
-                        exp.severity === 'Critical' || exp.severity === 'High' ? 'text-rose-400' : 'text-amber-400'
+                        exp.severity === 'Critical' || exp.severity === 'High' ? 'text-rose-600' : 'text-amber-600'
                       }`}>
                         {exp.severity}
                       </span>
@@ -180,12 +173,12 @@ export function ExperimentsPage() {
                       </Badge>
                     </td>
 
-                    <td className="py-4 px-4 text-slate-400 text-[11px]">
+                    <td className="py-4 px-4 text-stone-500 text-[11px]">
                       {exp.date}
                     </td>
 
                     <td className="py-4 px-4 text-right">
-                      <span className="text-xs text-brand-cyan group-hover:underline inline-flex items-center gap-1 font-sans">
+                      <span className="text-xs text-brand-teal group-hover:underline inline-flex items-center gap-1 font-sans font-medium">
                         Details <ChevronRight className="w-3 h-3" />
                       </span>
                     </td>

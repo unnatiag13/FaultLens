@@ -13,8 +13,8 @@ export function MetricChart({
   data = [],
   dataKey = 'errorRate',
   title = 'Metric Trend',
-  strokeColor = '#DC2626',
-  fillColor = 'rgba(220, 38, 38, 0.15)',
+  strokeColor = '#E8773A',
+  fillColor = 'rgba(232, 119, 58, 0.15)',
   unit = '%',
   height = 240,
   referenceThreshold,
@@ -22,9 +22,9 @@ export function MetricChart({
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-space-900 border border-slate-700/80 p-2.5 rounded-lg shadow-xl text-xs font-mono">
-          <p className="text-slate-400 mb-1">Time: {label}</p>
-          <p className="font-semibold text-white flex items-center gap-1.5">
+        <div className="bg-white border border-stone-200 p-2.5 rounded-xl shadow-elevated text-xs font-mono">
+          <p className="text-stone-400 mb-1">Time: {label}</p>
+          <p className="font-semibold text-stone-800 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: strokeColor }} />
             <span>{payload[0].value}{unit}</span>
           </p>
@@ -35,11 +35,11 @@ export function MetricChart({
   };
 
   return (
-    <div className="bg-panel border border-slate-800/80 rounded-xl p-4">
+    <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-card">
       <div className="flex items-center justify-between mb-4">
-        <h4 className="text-xs font-semibold text-slate-200 tracking-tight">{title}</h4>
+        <h4 className="text-xs font-semibold text-stone-800 tracking-tight">{title}</h4>
         {referenceThreshold && (
-          <span className="text-[10px] font-mono text-slate-400">
+          <span className="text-[10px] font-mono text-stone-500">
             Threshold: {referenceThreshold}{unit}
           </span>
         )}
@@ -50,23 +50,23 @@ export function MetricChart({
           <AreaChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id={`grad-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={strokeColor} stopOpacity={0.4} />
+                <stop offset="5%" stopColor={strokeColor} stopOpacity={0.28} />
                 <stop offset="95%" stopColor={strokeColor} stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E7E5E4" vertical={false} />
             <XAxis
               dataKey="time"
-              stroke="#64748B"
+              stroke="#A8A29E"
               fontSize={10}
               tickLine={false}
-              axisLine={{ stroke: '#1E293B' }}
+              axisLine={{ stroke: '#E7E5E4' }}
             />
             <YAxis
-              stroke="#64748B"
+              stroke="#A8A29E"
               fontSize={10}
               tickLine={false}
-              axisLine={{ stroke: '#1E293B' }}
+              axisLine={{ stroke: '#E7E5E4' }}
               tickFormatter={(v) => `${v}${unit === '%' ? '%' : ''}`}
             />
             <Tooltip content={<CustomTooltip />} />

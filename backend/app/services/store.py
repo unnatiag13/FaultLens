@@ -396,6 +396,7 @@ class Store:
             "app-ecommerce": dict(SEED_GRAPH_ECOMMERCE)
         }
         self.experiments: List[Dict[str, Any]] = []
+        self.remediation_reviews: Dict[str, Dict[str, Any]] = {}
         self._load_from_disk()
 
     def _load_from_disk(self):
@@ -411,6 +412,8 @@ class Store:
                         self.graph_store = data["graph_store"]
                     if "experiments" in data:
                         self.experiments = data["experiments"]
+                    if "remediation_reviews" in data and isinstance(data["remediation_reviews"], dict):
+                        self.remediation_reviews = data["remediation_reviews"]
             except Exception as e:
                 print(f"Error loading store from disk: {e}")
 
@@ -428,7 +431,8 @@ class Store:
                     "applications": self.applications,
                     "services_store": self.services_store,
                     "graph_store": self.graph_store,
-                    "experiments": self.experiments
+                    "experiments": self.experiments,
+                    "remediation_reviews": self.remediation_reviews
                 }, f, indent=2)
         except Exception as e:
             print(f"Error saving store to disk: {e}")
@@ -553,6 +557,14 @@ class Store:
             "discoveredDependencies": discovered_dependencies,
             "graph": graph_json
         }
+
+    def get_remediation_review(self, experiment_id: str) -> Optional[Dict[str, Any]]:
+        return self.remediation_reviews.get(experiment_id)
+
+    def save_remediation_review(self, experiment_id: str, record: Dict[str, Any]) -> Dict[str, Any]:
+        self.remediation_reviews[experiment_id] = record
+        self._save_to_disk()
+        return record
 
 
 # Global store instance

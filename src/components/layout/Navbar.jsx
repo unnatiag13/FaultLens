@@ -7,16 +7,16 @@ export function Navbar() {
   const location = useLocation();
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-space-950/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-stone-200/80 bg-white/80 backdrop-blur-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Left: Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-brand-cyan group-hover:border-brand-primary transition-colors shadow-inner">
-            <Network className="w-4 h-4 text-cyan-400" />
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-primary to-amber-500 flex items-center justify-center text-white group-hover:shadow-glow-primary transition-shadow">
+            <Network className="w-4 h-4" />
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="font-bold tracking-tight text-base text-white">FAULT<span className="text-brand-cyan">LENS</span></span>
-            <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Platform</span>
+            <span className="font-bold tracking-tight text-base text-stone-800">FAULT<span className="text-brand-primary">LENS</span></span>
+            <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-500 border border-stone-200">Platform</span>
           </div>
         </Link>
 
@@ -24,7 +24,7 @@ export function Navbar() {
         <nav className="hidden md:flex items-center space-x-6 text-sm">
           <Link
             to="/dashboard"
-            className="text-slate-300 hover:text-white transition-colors"
+            className="text-stone-500 hover:text-stone-800 transition-colors"
           >
             Platform
           </Link>
@@ -32,8 +32,8 @@ export function Navbar() {
             to="/how-it-works"
             className={`transition-colors ${
               location.pathname === '/how-it-works'
-                ? 'text-brand-cyan font-medium'
-                : 'text-slate-300 hover:text-white'
+                ? 'text-brand-primary font-medium'
+                : 'text-stone-500 hover:text-stone-800'
             }`}
           >
             How It Works
@@ -45,7 +45,7 @@ export function Navbar() {
               e.preventDefault();
               document.getElementById('architecture')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="text-slate-300 hover:text-white transition-colors"
+            className="text-stone-500 hover:text-stone-800 transition-colors"
           >
             Architecture
           </a>

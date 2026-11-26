@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { Input, Select, Textarea } from '../components/ui/Input';
+import { Select, Textarea } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
@@ -12,13 +12,8 @@ import { applicationService } from '../services/applicationService';
 import {
   Flame,
   AlertTriangle,
-  Radio,
-  Clock,
   Shield,
-  Layers,
-  CheckCircle2,
-  ArrowRight,
-  Server
+  ArrowRight
 } from 'lucide-react';
 
 export function CreateExperimentPage() {
@@ -28,12 +23,10 @@ export function CreateExperimentPage() {
   const { addToast } = useToast();
 
   const queryParams = new URLSearchParams(location.search);
-  
   const initialTargetService = queryParams.get('targetService') || '';
   const initialFault = queryParams.get('fault') || 'Service Failure';
 
   const [applicationId, setApplicationId] = useState(selectedApp?.id || '');
-
   const [targetServiceId, setTargetServiceId] = useState(initialTargetService);
   const [faultType, setFaultType] = useState(initialFault);
   const [duration, setDuration] = useState('60');
@@ -43,32 +36,31 @@ export function CreateExperimentPage() {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  
-useEffect(() => {
-  async function loadAppServices() {
-    try {
-      const srvs = await applicationService.getServices(applicationId);
-      setServices(srvs);
+  useEffect(() => {
+    async function loadAppServices() {
+      try {
+        const srvs = await applicationService.getServices(applicationId);
+        setServices(srvs);
 
-      if (srvs.length > 0 && !srvs.find((s) => s.id === targetServiceId)) {
-        setTargetServiceId(srvs[0].id);
-      } else if (srvs.length === 0) {
+        if (srvs.length > 0 && !srvs.find((s) => s.id === targetServiceId)) {
+          setTargetServiceId(srvs[0].id);
+        } else if (srvs.length === 0) {
+          setTargetServiceId('');
+        }
+      } catch (e) {
+        console.error('Failed to load services', e);
+        setServices([]);
         setTargetServiceId('');
       }
-    } catch (e) {
-      console.error('Failed to load services', e);
+    }
+
+    if (applicationId) {
+      loadAppServices();
+    } else {
       setServices([]);
       setTargetServiceId('');
     }
-  }
-
-  if (applicationId) {
-    loadAppServices();
-  } else {
-    setServices([]);
-    setTargetServiceId('');
-  }
-}, [applicationId]);
+  }, [applicationId]);
 
   const selectedTargetService = services.find((s) => s.id === targetServiceId);
   const selectedAppObj = applications.find((a) => a.id === applicationId) || selectedApp;
@@ -81,14 +73,6 @@ useEffect(() => {
   const handleExecuteExperiment = async () => {
     setIsSubmitting(true);
     try {
-
-      console.log({
-        applicationId,
-        targetServiceId,
-        faultType,
-        selectedApp: selectedAppObj?.name,
-        selectedService: selectedTargetService?.name,
-    });
       const newExp = await experimentService.createExperiment({
         name: `${selectedTargetService?.name || 'Service'} ${faultType} Simulation`,
         applicationId,
@@ -132,7 +116,6 @@ useEffect(() => {
           </CardHeader>
 
           <CardContent className="space-y-4">
-            {/* Application */}
             <Select
               label="Application"
               value={applicationId}
@@ -140,7 +123,6 @@ useEffect(() => {
               options={applications.map((a) => ({ value: a.id, label: a.name }))}
             />
 
-            {/* Target Service */}
             <Select
               label="Target Service"
               value={targetServiceId}
@@ -151,7 +133,6 @@ useEffect(() => {
               }))}
             />
 
-            {/* Fault Type */}
             <Select
               label="Fault Type"
               value={faultType}
@@ -165,7 +146,6 @@ useEffect(() => {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Duration */}
               <Select
                 label="Duration"
                 value={duration}
@@ -178,7 +158,6 @@ useEffect(() => {
                 ]}
               />
 
-              {/* Severity */}
               <Select
                 label="Severity"
                 value={severity}
@@ -192,7 +171,6 @@ useEffect(() => {
               />
             </div>
 
-            {/* Description */}
             <Textarea
               label="Description & Hypothesis"
               rows={3}
@@ -201,20 +179,18 @@ useEffect(() => {
               placeholder="e.g. Verify that Order Service falls back to async dead-letter queue without dropping checkout transactions."
             />
 
-            {/* Isolation Guard Banner */}
-            <div className="p-3.5 rounded-lg bg-space-950 border border-slate-800 space-y-1 text-xs">
-              <div className="flex items-center gap-2 text-emerald-400 font-semibold">
-                <Shield className="w-4 h-4 shrink-0" />
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-xs">
+              <div className="flex items-center gap-2 text-emerald-800 font-semibold">
+                <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>Sandbox Boundary Verification</span>
               </div>
-              <p className="text-slate-400 text-[11px] leading-relaxed">
+              <p className="text-emerald-700 text-[11px] leading-relaxed">
                 Experiments should run only in the configured isolated environment. FaultLens automatically confirms Docker container sandbox markers before transmitting fault signals.
               </p>
             </div>
           </CardContent>
         </Card>
 
-        {/* Action Buttons */}
         <div className="flex items-center justify-end gap-3">
           <Link to="/experiments">
             <Button variant="outline" size="md">
@@ -251,35 +227,35 @@ useEffect(() => {
         }
       >
         <div className="space-y-4 text-xs font-mono">
-          <p className="text-slate-300 font-sans text-xs">
+          <p className="text-stone-600 font-sans text-xs">
             You are about to run:
           </p>
 
-          <div className="p-3.5 rounded-lg bg-space-950 border border-slate-800 space-y-2">
+          <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
             <div className="flex justify-between">
-              <span className="text-slate-400">Application:</span>
-              <span className="text-white font-semibold">{selectedAppObj?.name}</span>
+              <span className="text-stone-400">Application:</span>
+              <span className="text-stone-800 font-semibold">{selectedAppObj?.name}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Target Service:</span>
-              <span className="text-rose-400 font-semibold">{selectedTargetService?.name || 'Payment Service'}</span>
+              <span className="text-stone-400">Target Service:</span>
+              <span className="text-rose-600 font-semibold">{selectedTargetService?.name || 'Payment Service'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Fault Type:</span>
-              <span className="text-slate-200">{faultType}</span>
+              <span className="text-stone-400">Fault Type:</span>
+              <span className="text-stone-700">{faultType}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Duration:</span>
-              <span className="text-slate-200">{duration} seconds</span>
+              <span className="text-stone-400">Duration:</span>
+              <span className="text-stone-700">{duration} seconds</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Severity:</span>
-              <span className="text-rose-400 font-bold">{severity}</span>
+              <span className="text-stone-400">Severity:</span>
+              <span className="text-rose-600 font-bold">{severity}</span>
             </div>
           </div>
 
-          <div className="p-3 rounded-lg bg-rose-950/30 border border-rose-800/40 text-rose-300 flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
             <span className="text-[11px] leading-relaxed">
               <strong>Warning:</strong> This experiment will intentionally introduce a controlled failure in the configured environment.
             </span>

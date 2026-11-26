@@ -9,12 +9,12 @@ export function ErrorState({
   className = '',
 }) {
   return (
-    <div className={`flex flex-col items-center justify-center p-10 text-center bg-rose-950/20 border border-rose-800/40 rounded-xl ${className}`}>
-      <div className="w-12 h-12 rounded-xl bg-rose-900/30 border border-rose-700/50 flex items-center justify-center text-rose-400 mb-4 shadow-inner">
+    <div className={`flex flex-col items-center justify-center p-10 text-center bg-rose-50 border border-rose-200 rounded-2xl ${className}`}>
+      <div className="w-12 h-12 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-500 mb-4">
         <AlertTriangle className="w-6 h-6" />
       </div>
-      <h3 className="text-sm font-semibold text-rose-200">{title}</h3>
-      <p className="text-xs text-rose-300/80 max-w-sm mt-1 mb-5 leading-relaxed font-mono">
+      <h3 className="text-sm font-semibold text-rose-700">{title}</h3>
+      <p className="text-xs text-rose-500 max-w-sm mt-1 mb-5 leading-relaxed font-mono">
         {message}
       </p>
       {onRetry && (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -10,25 +10,17 @@ import { useToast } from '../context/ToastContext';
 import { experimentService } from '../services/experimentService';
 import { applicationService } from '../services/applicationService';
 import {
-  Flame,
   Radio,
-  Clock,
   StopCircle,
   Zap,
   HelpCircle,
   Sparkles,
-  Activity,
   CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
-  Shield,
-  Layers,
   GitFork
 } from 'lucide-react';
 
 export function ExperimentDetailsPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { addToast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -57,7 +49,6 @@ export function ExperimentDetailsPage() {
           setIsRunning(running);
           setElapsed(exp.elapsed || 0);
 
-          // Fetch topological graph and service definitions for the application
           if (exp.applicationId) {
             try {
               const [deps, srvs] = await Promise.all([
@@ -100,7 +91,6 @@ export function ExperimentDetailsPage() {
     }
   };
 
-  // Live timer interval if experiment is running
   useEffect(() => {
     if (!isRunning || elapsed >= duration) return;
 
@@ -165,7 +155,6 @@ export function ExperimentDetailsPage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Header */}
       <PageHeader
         title={experiment?.name || 'Controlled Resilience Test'}
         subtitle={`Target service: ${experiment?.targetServiceName} (${experiment?.faultType}) in isolated sandbox environment.`}
@@ -219,45 +208,41 @@ export function ExperimentDetailsPage() {
         }
       />
 
-      {/* COUNTDOWN & TELEMETRY PROGRESS PANEL (when running or completed) */}
-      <div className="bg-panel border border-slate-800/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center divide-y sm:divide-y-0 sm:divide-x divide-slate-800">
-          {/* Target */}
+      {/* COUNTDOWN & TELEMETRY PROGRESS PANEL */}
+      <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-card relative overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center divide-y sm:divide-y-0 sm:divide-x divide-stone-200">
           <div className="space-y-1">
-            <span className="text-[10px] uppercase font-mono text-slate-400">Target Microservice</span>
-            <p className="text-base font-bold text-white flex items-center justify-center gap-2">
+            <span className="text-[10px] uppercase font-mono text-stone-400">Target Microservice</span>
+            <p className="text-base font-bold text-stone-900 flex items-center justify-center gap-2">
               <Radio className="w-4 h-4 text-rose-500 animate-pulse" />
               <span>{experiment?.targetServiceName || 'Payment Service'}</span>
             </p>
-            <span className="text-xs text-rose-400 font-mono">{experiment?.faultType}</span>
+            <span className="text-xs text-rose-600 font-mono">{experiment?.faultType}</span>
           </div>
 
-          {/* Elapsed */}
           <div className="space-y-1 pt-4 sm:pt-0">
-            <span className="text-[10px] uppercase font-mono text-slate-400">Elapsed Experiment Time</span>
-            <p className="text-3xl font-extrabold font-mono text-cyan-400">
+            <span className="text-[10px] uppercase font-mono text-stone-400">Elapsed Experiment Time</span>
+            <p className="text-3xl font-extrabold font-mono text-brand-primary">
               {formatSeconds(elapsed)}
             </p>
-            <span className="text-[11px] text-slate-500 font-mono">Window: {duration}s Total</span>
+            <span className="text-[11px] text-stone-400 font-mono">Window: {duration}s Total</span>
           </div>
 
-          {/* Remaining */}
           <div className="space-y-1 pt-4 sm:pt-0">
-            <span className="text-[10px] uppercase font-mono text-slate-400">Remaining Teardown Window</span>
-            <p className={`text-3xl font-extrabold font-mono ${remaining === 0 ? 'text-emerald-400' : 'text-slate-200'}`}>
+            <span className="text-[10px] uppercase font-mono text-stone-400">Remaining Teardown Window</span>
+            <p className={`text-3xl font-extrabold font-mono ${remaining === 0 ? 'text-emerald-600' : 'text-stone-800'}`}>
               {formatSeconds(remaining)}
             </p>
-            <span className="text-[11px] text-slate-500 font-mono">
+            <span className="text-[11px] text-stone-400 font-mono">
               {remaining === 0 ? 'Recovery Completed' : 'Configured Window'}
             </span>
           </div>
         </div>
 
-        {/* Progress bar */}
-        <div className="w-full h-2 rounded-full bg-space-950 mt-6 overflow-hidden">
+        <div className="w-full h-2 rounded-full bg-stone-100 mt-6 overflow-hidden">
           <div
             className={`h-full transition-all duration-1000 ${
-              remaining === 0 ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-500 via-cyan-500 to-rose-500'
+              remaining === 0 ? 'bg-emerald-500' : 'bg-gradient-to-r from-brand-primary via-amber-500 to-rose-500'
             }`}
             style={{ width: `${(elapsed / duration) * 100}%` }}
           />
@@ -265,14 +250,14 @@ export function ExperimentDetailsPage() {
       </div>
 
       {/* FAULT INJECTION DEPENDENCY GRAPH VISUALIZATION */}
-      <Card className="overflow-hidden border border-slate-800/80 shadow-2xl">
-        <CardHeader className="bg-space-900/50 border-b border-slate-800/80">
+      <Card className="overflow-hidden border border-stone-200 shadow-elevated">
+        <CardHeader className="bg-stone-50 border-b border-stone-200">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
-                <GitFork className="w-4 h-4 text-brand-cyan rotate-90" />
+                <GitFork className="w-4 h-4 text-brand-primary rotate-90" />
                 <span>Fault Injection Dependency Graph</span>
-                <span className="text-xs font-mono font-normal text-slate-400">
+                <span className="text-xs font-mono font-normal text-stone-400">
                   (Blast Radius Traversal)
                 </span>
               </CardTitle>
@@ -315,29 +300,29 @@ export function ExperimentDetailsPage() {
               <CardTitle>Live Signal Timeline</CardTitle>
               <CardDescription>Chronological sequence of fault injection events and downstream telemetry</CardDescription>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-              <span className={`w-2 h-2 rounded-full ${isRunning ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'}`} />
+            <div className="flex items-center gap-2 text-xs font-mono text-stone-500">
+              <span className={`w-2 h-2 rounded-full ${isRunning ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'}`} />
               <span>{isRunning ? 'Telemetry Live Stream Active' : 'Teardown Completed'}</span>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-800">
+          <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-200">
             {timeline.map((step, idx) => (
               <div key={idx} className="relative group">
                 <div className={`absolute -left-[19px] top-1 w-3.5 h-3.5 rounded-full ring-4 ${
-                  step.type === 'critical' ? 'bg-rose-500 ring-rose-950' : step.type === 'warning' ? 'bg-amber-500 ring-amber-950' : 'bg-cyan-500 ring-cyan-950'
+                  step.type === 'critical' ? 'bg-rose-500 ring-rose-100' : step.type === 'warning' ? 'bg-amber-500 ring-amber-100' : 'bg-teal-500 ring-teal-100'
                 }`} />
-                <div className="p-3 bg-space-950 rounded-lg border border-slate-800 flex items-start justify-between gap-3 text-xs">
+                <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 flex items-start justify-between gap-3 text-xs">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-mono text-[11px] font-semibold text-slate-300">{step.time}</span>
-                      <span className="font-semibold text-white">{step.event}</span>
+                      <span className="font-mono text-[11px] font-semibold text-stone-700">{step.time}</span>
+                      <span className="font-semibold text-stone-900">{step.event}</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 font-mono leading-relaxed">{step.detail}</p>
+                    <p className="text-[11px] text-stone-500 font-mono leading-relaxed">{step.detail}</p>
                   </div>
-                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded border uppercase shrink-0 ${
-                    step.type === 'critical' ? 'bg-rose-950 text-rose-300 border-rose-800' : 'bg-slate-900 text-slate-400 border-slate-700'
+                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-md border uppercase shrink-0 ${
+                    step.type === 'critical' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-white text-stone-500 border-stone-200'
                   }`}>
                     {step.badge}
                   </span>
@@ -350,10 +335,10 @@ export function ExperimentDetailsPage() {
 
       {/* POST-EXPERIMENT ACTION BAR */}
       {!isRunning && (
-        <div className="p-5 rounded-xl bg-space-900 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+        <div className="p-5 rounded-2xl bg-white border border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-card">
           <div>
-            <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               <span>
                 {isRecovered
                   ? 'Experiment Recovered — Impact Preserved'
@@ -362,7 +347,7 @@ export function ExperimentDetailsPage() {
                   : 'Experiment Window Ended — Impact Preserved'}
               </span>
             </h4>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-stone-500 mt-0.5">
               {experiment?.result || 'Chaos injection completed and service recovered.'}
               {' Final blast radius topology is preserved above for inspection and root-cause analysis.'}
             </p>

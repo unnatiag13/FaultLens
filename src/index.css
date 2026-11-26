@@ -4,104 +4,100 @@
 
 @layer base {
   :root {
-    --bg-space: #050505;
-    --bg-card: #0D0D0D;
-    --border-dark: #1F1F1F;
-    --accent-orange: #EA580C;
-    --accent-orange-glow: rgba(234, 88, 12, 0.25);
+    --bg-space: #FAFAF9;
+    --bg-card: #FFFFFF;
+    --border-light: #E7E5E4;
+    --accent-orange: #E8773A;
+    --accent-teal: #0D9488;
+    --accent-orange-glow: rgba(232, 119, 58, 0.15);
   }
 
   body {
-    background-color: #050505;
-    color: #E2E8F0;
+    background-color: #FAFAF9;
+    color: #292524;
     overflow-x: hidden;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  /* Custom subtle scrollbar — orange tinted */
+  /* Soft scrollbar — warm tinted */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #080808;
+    background: #F5F5F4;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2E2E2E;
+    background: #D6D3D1;
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #EA580C;
+    background: #E8773A;
   }
 }
 
-/* Subtle space background pattern for public pages */
+/* Soft warm background for public pages */
 .space-bg {
-  background-color: #050505;
-  background-image: 
-    radial-gradient(1px 1px at 25px 35px, rgba(255, 255, 255, 0.15), transparent),
-    radial-gradient(1px 1px at 85px 120px, rgba(249, 115, 22, 0.18), transparent),
-    radial-gradient(1.5px 1.5px at 160px 70px, rgba(255, 255, 255, 0.15), transparent),
-    radial-gradient(1px 1px at 240px 190px, rgba(234, 88, 12, 0.18), transparent),
-    radial-gradient(1px 1px at 320px 110px, rgba(255, 255, 255, 0.12), transparent),
-    radial-gradient(1.5px 1.5px at 450px 240px, rgba(251, 146, 60, 0.15), transparent);
-  background-repeat: repeat;
-  background-size: 500px 300px;
+  background-color: #FAFAF9;
+  background-image:
+    radial-gradient(ellipse 800px 600px at 0% 0%, rgba(232, 119, 58, 0.06), transparent 70%),
+    radial-gradient(ellipse 600px 500px at 100% 20%, rgba(13, 148, 136, 0.05), transparent 70%),
+    radial-gradient(ellipse 500px 400px at 50% 100%, rgba(245, 158, 11, 0.04), transparent 70%);
 }
 
-/* Engineering grid overlay */
+/* Subtle grid overlay */
 .engineering-grid {
   background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(234, 88, 12, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(234, 88, 12, 0.07) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(232, 119, 58, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 119, 58, 0.04) 1px, transparent 1px);
 }
 
 .engineering-grid-subtle {
   background-size: 24px 24px;
-  background-image: 
-    linear-gradient(to right, rgba(31, 31, 31, 0.6) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(31, 31, 31, 0.6) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
 }
 
-/* Atmospheric glow — orange */
+/* Atmospheric glow — warm */
 .atmospheric-glow-top {
-  background: radial-gradient(circle 800px at 50% -100px, rgba(234, 88, 12, 0.10), transparent 70%);
+  background: radial-gradient(circle 800px at 50% -100px, rgba(232, 119, 58, 0.06), transparent 70%);
 }
 
 .atmospheric-glow-corner {
-  background: radial-gradient(circle 600px at 100% 0%, rgba(249, 115, 22, 0.08), transparent 70%);
+  background: radial-gradient(circle 600px at 100% 0%, rgba(13, 148, 136, 0.05), transparent 70%);
 }
 
-/* Orange hero glow — used on public landing pages */
+/* Warm hero glow — used on public landing pages */
 .hero-glow {
-  background: radial-gradient(ellipse 900px 400px at 50% 60%, rgba(234, 88, 12, 0.18), transparent 70%);
+  background: radial-gradient(ellipse 900px 400px at 50% 60%, rgba(232, 119, 58, 0.08), transparent 70%);
 }
 
-/* React Flow dark theme overrides */
+/* React Flow light theme overrides */
 .react-flow__background {
-  background-color: #080808 !important;
+  background-color: #FAFAF9 !important;
 }
 
 .react-flow__controls {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7) !important;
-  border-radius: 8px !important;
-  border: 1px solid #1F1F1F !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  border-radius: 10px !important;
+  border: 1px solid #E7E5E4 !important;
   overflow: hidden;
-  background: #0D0D0D !important;
+  background: #FFFFFF !important;
 }
 
 .react-flow__controls-button {
-  background: #0D0D0D !important;
-  border-bottom: 1px solid #1F1F1F !important;
-  color: #888888 !important;
-  fill: #888888 !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E7E5E4 !important;
+  color: #78716C !important;
+  fill: #78716C !important;
 }
 
 .react-flow__controls-button:hover {
-  background: #181818 !important;
-  color: #F97316 !important;
-  fill: #F97316 !important;
+  background: #F5F5F4 !important;
+  color: #E8773A !important;
+  fill: #E8773A !important;
 }
 
 .react-flow__attribution {
@@ -123,7 +119,7 @@
 }
 
 .edge-degraded-flow path {
-  stroke: #EA580C !important;
+  stroke: #E8773A !important;
   stroke-width: 2px !important;
   stroke-dasharray: 5 4 !important;
   animation: flowDash 1.2s linear infinite !important;
@@ -131,12 +127,12 @@
 
 /* Orange glow border utility */
 .border-orange-glow {
-  border-color: rgba(234, 88, 12, 0.5);
-  box-shadow: 0 0 20px -4px rgba(234, 88, 12, 0.25);
+  border-color: rgba(232, 119, 58, 0.30);
+  box-shadow: 0 0 20px -4px rgba(232, 119, 58, 0.12);
 }
 
-/* Active nav item orange indicator */
+/* Active nav item indicator */
 .nav-active-dot {
-  background: #EA580C;
-  box-shadow: 0 0 8px rgba(234, 88, 12, 0.7);
+  background: #E8773A;
+  box-shadow: 0 0 8px rgba(232, 119, 58, 0.5);
 }

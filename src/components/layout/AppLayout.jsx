@@ -11,9 +11,9 @@ export function AppLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-space-950 flex items-center justify-center text-slate-400">
+      <div className="min-h-screen bg-stone-50 flex items-center justify-center text-stone-500">
         <div className="flex flex-col items-center">
-          <div className="w-8 h-8 border-2 border-brand-cyan border-t-transparent rounded-full animate-spin mb-3" />
+          <div className="w-8 h-8 border-2 border-brand-primary border-t-transparent rounded-full animate-spin mb-3" />
           <p className="text-xs font-mono">Authenticating FaultLens session...</p>
         </div>
       </div>
@@ -25,7 +25,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-space-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-stone-50 text-stone-800 flex flex-col">
       {/* Persistent Left Sidebar */}
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 

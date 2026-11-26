@@ -12,19 +12,13 @@ import { experimentService } from '../services/experimentService';
 import {
   RotateCcw,
   Save,
-  Maximize2,
   Flame,
-  Shield,
-  Layers,
-  Sparkles,
-  GitFork,
-  Radio,
-  CheckCircle2
+  Shield
 } from 'lucide-react';
 
 export function DependencyGraphPage() {
   const { id } = useParams();
-  const { selectedApp, applications, setSelectedAppId } = useApp();
+  const { selectedApp } = useApp();
   const { addToast } = useToast();
   const navigate = useNavigate();
 
@@ -48,7 +42,6 @@ export function DependencyGraphPage() {
       setGraphData(deps || { nodes: [], edges: [] });
       setServices(srvs || []);
 
-      // Find currently running experiment or most recent completed/recovered experiment
       const running = exps.find((e) => e.status === 'Running');
       const latest = running || (exps.length > 0 ? exps[0] : null);
 
@@ -70,7 +63,6 @@ export function DependencyGraphPage() {
     fetchGraph();
   }, [appId]);
 
-  // Live timer if an experiment is actively running for this application
   useEffect(() => {
     if (!activeExperiment || activeExperiment.status !== 'Running') return;
 
@@ -111,7 +103,6 @@ export function DependencyGraphPage() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
       <PageHeader
         title="Dependency Graph"
         subtitle={`Topological service mesh map for ${selectedApp?.name || 'E-Commerce Platform'}. Inspect blast radius propagation and inter-service dependencies.`}
@@ -175,7 +166,6 @@ export function DependencyGraphPage() {
         }
       />
 
-      {/* Main Focus: Dependency Graph Canvas */}
       <div className="relative">
         <DependencyGraph
           initialNodes={graphData.nodes}
@@ -188,13 +178,12 @@ export function DependencyGraphPage() {
         />
       </div>
 
-      {/* Bottom Architectural Info Strip */}
-      <div className="p-3 bg-panel border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 font-mono">
-        <div className="flex items-center gap-2 text-slate-300">
-          <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
+      <div className="p-3.5 bg-white border border-stone-200 rounded-2xl shadow-card flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 font-mono">
+        <div className="flex items-center gap-2 text-stone-700">
+          <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
           <span>Non-destructive telemetry extraction. Socket communication monitored via network mirror proxy.</span>
         </div>
-        <div className="flex items-center gap-4 text-[11px] text-slate-500">
+        <div className="flex items-center gap-4 text-[11px] text-stone-400">
           <span>{graphData.nodes.length} Active Nodes</span>
           <span>{graphData.edges.length} Edge Links</span>
           <span>

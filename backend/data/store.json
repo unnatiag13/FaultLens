@@ -1,6 +1,52 @@
 {
   "applications": [
     {
+      "id": "app-1a218fe34e6",
+      "name": "Payment Gateway Sandbox",
+      "status": "Connected",
+      "statusType": "healthy",
+      "description": "Distributed payment orchestration cluster with Postgres and worker replicas.",
+      "environment": "Testing (Isolated Sandbox)",
+      "isolation": "Strict Container Isolation Enabled",
+      "servicesCount": 3,
+      "dependenciesCount": 2,
+      "experimentsCount": 0,
+      "activeIssues": 0,
+      "lastExperiment": {
+        "name": "None",
+        "status": "Unexercised",
+        "result": "Ready for initial test",
+        "time": "Just now"
+      },
+      "lastUpdated": "Just now",
+      "repository": "Uploaded local docker-compose.yml",
+      "composeFile": "docker-compose.yml",
+      "composeYaml": "services:\n  frontend:\n    image: nginx:alpine\n    ports:\n      - \"8080:80\"\n    depends_on:\n      - backend\n\n  backend:\n    image: python:3.12-slim\n    command: [\"python\", \"-c\", \"import time; print('Demo backend service running'); time.sleep(3600)\"]\n    depends_on:\n      - database\n\n  database:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_DB: faultlens_demo\n      POSTGRES_USER: demo_user\n      POSTGRES_PASSWORD: demo_password\n"
+    },
+    {
+      "id": "app-1a2188b34c2",
+      "name": "Payment Gateway Sandbox",
+      "status": "Connected",
+      "statusType": "healthy",
+      "description": "Distributed payment orchestration cluster with Postgres and worker replicas.",
+      "environment": "Testing (Isolated Sandbox)",
+      "isolation": "Strict Container Isolation Enabled",
+      "servicesCount": 8,
+      "dependenciesCount": 10,
+      "experimentsCount": 0,
+      "activeIssues": 0,
+      "lastExperiment": {
+        "name": "None",
+        "status": "Unexercised",
+        "result": "Ready for initial test",
+        "time": "Just now"
+      },
+      "lastUpdated": "Just now",
+      "repository": "Uploaded local docker-compose.yml",
+      "composeFile": "docker-compose.yml",
+      "composeYaml": "version: '3.8'\n\nservices:\n  api-gateway:\n    image: envoyproxy/envoy:v1.28-latest\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - auth-service\n      - order-service\n      - catalog-service\n\n  auth-service:\n    image: ecom/auth-service:v2.1\n    ports:\n      - \"8081:8081\"\n    environment:\n      - DB_HOST=postgres-db\n\n  order-service:\n    image: ecom/order-service:v3.4\n    ports:\n      - \"8082:8082\"\n    depends_on:\n      - payment-service\n      - inventory-service\n      - notification-service\n      - postgres-db\n\n  payment-service:\n    image: ecom/payment-service:v1.9\n    ports:\n      - \"8083:8083\"\n    environment:\n      - DB_HOST=postgres-db\n\n  inventory-service:\n    image: ecom/inventory-service:v2.0\n    ports:\n      - \"8084:8084\"\n    depends_on:\n      - postgres-db\n\n  catalog-service:\n    image: ecom/catalog-service:v1.5\n    ports:\n      - \"8085:8085\"\n    depends_on:\n      - postgres-db\n\n  notification-service:\n    image: ecom/notif-worker:v1.2\n    depends_on:\n      - postgres-db\n\n  postgres-db:\n    image: postgres:16-alpine\n    ports:\n      - \"5432:5432\"\n    environment:\n      - POSTGRES_DB=ecom_db\n"
+    },
+    {
       "id": "app-1a18ae250da",
       "name": "test2",
       "status": "Connected",
@@ -1686,6 +1732,281 @@
         "description": "Isolated container service derived from docker-compose (worker).",
         "runtime": "Docker / Container",
         "containerId": "cnt_worker"
+      }
+    ],
+    "app-1a2188b34c2": [
+      {
+        "id": "api-gateway",
+        "name": "Api Gateway",
+        "type": "Gateway",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8080,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [
+          "auth-service",
+          "order-service",
+          "catalog-service"
+        ],
+        "dependents": [],
+        "description": "Isolated container service derived from docker-compose (api-gateway).",
+        "runtime": "Docker / envoyproxy/envoy:v1.28-latest",
+        "containerId": "cnt_api-gate"
+      },
+      {
+        "id": "auth-service",
+        "name": "Auth Service",
+        "type": "Microservice",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8081,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [],
+        "dependents": [
+          "api-gateway"
+        ],
+        "description": "Isolated container service derived from docker-compose (auth-service).",
+        "runtime": "Docker / ecom/auth-service:v2.1",
+        "containerId": "cnt_auth-ser"
+      },
+      {
+        "id": "order-service",
+        "name": "Order Service",
+        "type": "Microservice",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8082,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [
+          "payment-service",
+          "inventory-service",
+          "notification-service",
+          "postgres-db"
+        ],
+        "dependents": [
+          "api-gateway"
+        ],
+        "description": "Isolated container service derived from docker-compose (order-service).",
+        "runtime": "Docker / ecom/order-service:v3.4",
+        "containerId": "cnt_order-se"
+      },
+      {
+        "id": "payment-service",
+        "name": "Payment Service",
+        "type": "Microservice",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8083,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [],
+        "dependents": [
+          "order-service"
+        ],
+        "description": "Isolated container service derived from docker-compose (payment-service).",
+        "runtime": "Docker / ecom/payment-service:v1.9",
+        "containerId": "cnt_payment-"
+      },
+      {
+        "id": "inventory-service",
+        "name": "Inventory Service",
+        "type": "Microservice",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8084,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [
+          "postgres-db"
+        ],
+        "dependents": [
+          "order-service"
+        ],
+        "description": "Isolated container service derived from docker-compose (inventory-service).",
+        "runtime": "Docker / ecom/inventory-service:v2.0",
+        "containerId": "cnt_inventor"
+      },
+      {
+        "id": "catalog-service",
+        "name": "Catalog Service",
+        "type": "Microservice",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8085,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [
+          "postgres-db"
+        ],
+        "dependents": [
+          "api-gateway"
+        ],
+        "description": "Isolated container service derived from docker-compose (catalog-service).",
+        "runtime": "Docker / ecom/catalog-service:v1.5",
+        "containerId": "cnt_catalog-"
+      },
+      {
+        "id": "notification-service",
+        "name": "Notification Service",
+        "type": "Worker",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8087,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [
+          "postgres-db"
+        ],
+        "dependents": [
+          "order-service"
+        ],
+        "description": "Isolated container service derived from docker-compose (notification-service).",
+        "runtime": "Docker / ecom/notif-worker:v1.2",
+        "containerId": "cnt_notifica"
+      },
+      {
+        "id": "postgres-db",
+        "name": "Postgres Db",
+        "type": "Database",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 5432,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [],
+        "dependents": [
+          "order-service",
+          "inventory-service",
+          "catalog-service",
+          "notification-service"
+        ],
+        "description": "Isolated container service derived from docker-compose (postgres-db).",
+        "runtime": "Docker / postgres:16-alpine",
+        "containerId": "cnt_postgres"
+      }
+    ],
+    "app-1a218fe34e6": [
+      {
+        "id": "frontend",
+        "name": "Frontend",
+        "type": "Gateway",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 80,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [
+          "backend"
+        ],
+        "dependents": [],
+        "description": "Isolated container service derived from docker-compose (frontend).",
+        "runtime": "Docker / nginx:alpine",
+        "containerId": "cnt_frontend"
+      },
+      {
+        "id": "backend",
+        "name": "Backend",
+        "type": "Microservice",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 8082,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [
+          "database"
+        ],
+        "dependents": [
+          "frontend"
+        ],
+        "description": "Isolated container service derived from docker-compose (backend).",
+        "runtime": "Docker / python:3.12-slim",
+        "containerId": "cnt_backend"
+      },
+      {
+        "id": "database",
+        "name": "Database",
+        "type": "Database",
+        "status": "healthy",
+        "statusLabel": "Healthy",
+        "port": 5432,
+        "protocol": "HTTP / REST",
+        "cpu": "18%",
+        "memory": "32%",
+        "responseTime": "24ms",
+        "baselineResponseTime": "20ms",
+        "errorRate": "0.0%",
+        "baselineErrorRate": "0.0%",
+        "requestRate": "320 req/s",
+        "dependencies": [],
+        "dependents": [
+          "backend"
+        ],
+        "description": "Isolated container service derived from docker-compose (database).",
+        "runtime": "Docker / postgres:16-alpine",
+        "containerId": "cnt_database"
       }
     ]
   },
@@ -3615,9 +3936,451 @@
           }
         }
       ]
+    },
+    "app-1a2188b34c2": {
+      "nodes": [
+        {
+          "id": "api-gateway",
+          "type": "serviceNode",
+          "position": {
+            "x": 140,
+            "y": 30
+          },
+          "data": {
+            "label": "Api Gateway",
+            "serviceType": "Gateway",
+            "status": "healthy",
+            "port": 8080,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "auth-service",
+          "type": "serviceNode",
+          "position": {
+            "x": 160,
+            "y": 170
+          },
+          "data": {
+            "label": "Auth Service",
+            "serviceType": "Microservice",
+            "status": "healthy",
+            "port": 8081,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "order-service",
+          "type": "serviceNode",
+          "position": {
+            "x": 380,
+            "y": 170
+          },
+          "data": {
+            "label": "Order Service",
+            "serviceType": "Microservice",
+            "status": "healthy",
+            "port": 8082,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "payment-service",
+          "type": "serviceNode",
+          "position": {
+            "x": 640,
+            "y": 170
+          },
+          "data": {
+            "label": "Payment Service",
+            "serviceType": "Microservice",
+            "status": "healthy",
+            "port": 8083,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "inventory-service",
+          "type": "serviceNode",
+          "position": {
+            "x": 860,
+            "y": 170
+          },
+          "data": {
+            "label": "Inventory Service",
+            "serviceType": "Microservice",
+            "status": "healthy",
+            "port": 8084,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "catalog-service",
+          "type": "serviceNode",
+          "position": {
+            "x": 1120,
+            "y": 170
+          },
+          "data": {
+            "label": "Catalog Service",
+            "serviceType": "Microservice",
+            "status": "healthy",
+            "port": 8085,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "notification-service",
+          "type": "serviceNode",
+          "position": {
+            "x": 140,
+            "y": 320
+          },
+          "data": {
+            "label": "Notification Service",
+            "serviceType": "Worker",
+            "status": "healthy",
+            "port": 8087,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "postgres-db",
+          "type": "serviceNode",
+          "position": {
+            "x": 160,
+            "y": 470
+          },
+          "data": {
+            "label": "Postgres Db",
+            "serviceType": "Database",
+            "status": "healthy",
+            "port": 5432,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-api-gateway-auth-service",
+          "source": "api-gateway",
+          "target": "auth-service",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-api-gateway-order-service",
+          "source": "api-gateway",
+          "target": "order-service",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-api-gateway-catalog-service",
+          "source": "api-gateway",
+          "target": "catalog-service",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-order-service-payment-service",
+          "source": "order-service",
+          "target": "payment-service",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-order-service-inventory-service",
+          "source": "order-service",
+          "target": "inventory-service",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-order-service-notification-service",
+          "source": "order-service",
+          "target": "notification-service",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-order-service-postgres-db",
+          "source": "order-service",
+          "target": "postgres-db",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-inventory-service-postgres-db",
+          "source": "inventory-service",
+          "target": "postgres-db",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-catalog-service-postgres-db",
+          "source": "catalog-service",
+          "target": "postgres-db",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-notification-service-postgres-db",
+          "source": "notification-service",
+          "target": "postgres-db",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        }
+      ]
+    },
+    "app-1a218fe34e6": {
+      "nodes": [
+        {
+          "id": "frontend",
+          "type": "serviceNode",
+          "position": {
+            "x": 140,
+            "y": 30
+          },
+          "data": {
+            "label": "Frontend",
+            "serviceType": "Gateway",
+            "status": "healthy",
+            "port": 80,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "backend",
+          "type": "serviceNode",
+          "position": {
+            "x": 160,
+            "y": 170
+          },
+          "data": {
+            "label": "Backend",
+            "serviceType": "Microservice",
+            "status": "healthy",
+            "port": 8082,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        },
+        {
+          "id": "database",
+          "type": "serviceNode",
+          "position": {
+            "x": 140,
+            "y": 470
+          },
+          "data": {
+            "label": "Database",
+            "serviceType": "Database",
+            "status": "healthy",
+            "port": 5432,
+            "responseTime": "24ms",
+            "errorRate": "0.0%",
+            "isTarget": false,
+            "isAffected": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-frontend-backend",
+          "source": "frontend",
+          "target": "backend",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "id": "e-backend-database",
+          "source": "backend",
+          "target": "database",
+          "animated": false,
+          "className": "",
+          "style": {
+            "stroke": "#334155",
+            "strokeWidth": 1.5
+          }
+        }
+      ]
     }
   },
   "experiments": [
+    {
+      "id": "exp-04f609664010",
+      "name": "Frontend High Latency Simulation",
+      "applicationId": "app-1a218fe34e6",
+      "applicationName": "Payment Gateway Sandbox",
+      "targetServiceId": "frontend",
+      "targetServiceName": "Frontend",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 30,
+      "elapsed": 30,
+      "status": "Recovered",
+      "result": "Experiment window ended; service recovered and final impact preserved",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-11-26T23:24:30.378911+05:30",
+      "description": "Simulate a payment service outage in the staging sandbox to observe checkout failure cascades.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [],
+      "levelMap": {
+        "frontend": 0
+      },
+      "timestampUpdated": "2026-11-26T23:25:01.276365+05:30"
+    },
+    {
+      "id": "exp-7eb82c649240",
+      "name": "Api Gateway Service Failure Simulation",
+      "applicationId": "app-1a2188b34c2",
+      "applicationName": "Payment Gateway Sandbox",
+      "targetServiceId": "api-gateway",
+      "targetServiceName": "Api Gateway",
+      "faultType": "Service Failure",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Recovered",
+      "result": "Stopped by Operator; target service recovered",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-11-26T23:22:50.231084+05:30",
+      "description": "Simulate a payment service outage in the staging sandbox to observe checkout failure cascades.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [],
+      "levelMap": {
+        "api-gateway": 0
+      },
+      "timestampUpdated": "2026-11-26T23:23:27.565444+05:30"
+    },
+    {
+      "id": "exp-5764301937de",
+      "name": "Api Gateway Service Failure Simulation",
+      "applicationId": "app-1a2188b34c2",
+      "applicationName": "Payment Gateway Sandbox",
+      "targetServiceId": "api-gateway",
+      "targetServiceName": "Api Gateway",
+      "faultType": "Service Failure",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 60,
+      "status": "Recovered",
+      "result": "Experiment window ended; service recovered and final impact preserved",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-11-26T21:29:20.206540+05:30",
+      "description": "Simulate a payment service outage in the staging sandbox to observe checkout failure cascades.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [],
+      "levelMap": {
+        "api-gateway": 0
+      },
+      "timestampUpdated": "2026-11-26T21:30:40.824486+05:30"
+    },
+    {
+      "id": "exp-49b3fa535662",
+      "name": "Api Gateway Service Failure Simulation",
+      "applicationId": "app-1a2188b34c2",
+      "applicationName": "Payment Gateway Sandbox",
+      "targetServiceId": "api-gateway",
+      "targetServiceName": "Api Gateway",
+      "faultType": "Service Failure",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 60,
+      "status": "Recovered",
+      "result": "Experiment window ended; service recovered and final impact preserved",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-11-26T21:18:56.913029+05:30",
+      "description": "Simulate a payment service outage in the staging sandbox to observe checkout failure cascades.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [],
+      "levelMap": {
+        "api-gateway": 0
+      },
+      "timestampUpdated": "2026-11-26T21:19:58.280631+05:30"
+    },
     {
       "id": "exp-d4304a145309",
       "name": "Db Service Failure Simulation",
@@ -4135,6 +4898,131 @@
       "description": "Simulate a payment service outage in the staging sandbox to observe checkout failure cascades.",
       "environment": "Docker Compose (Isolated)",
       "timestampUpdated": "2026-10-09T20:30:41.968352+05:30"
+    },
+    {
+      "id": "exp-101",
+      "name": "Payment Service Failure Simulation",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Service Failure",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 60,
+      "status": "Recovered",
+      "result": "Impact Detected",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Earlier today",
+      "timestamp": "2026-10-30T12:04:20+00:00",
+      "description": "Simulate complete payment gateway service crash in isolated environment to observe checkout failure cascades.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      }
+    },
+    {
+      "id": "exp-102",
+      "name": "Order Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "order-service",
+      "targetServiceName": "Order Service",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 90,
+      "elapsed": 90,
+      "status": "Recovered",
+      "result": "Cascading Delays Propagated to API Gateway",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Yesterday",
+      "timestamp": "2026-10-29T16:30:00+00:00",
+      "description": "Inject 1500ms jitter and network delay on order fulfillment handler.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "order-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      }
+    },
+    {
+      "id": "exp-103",
+      "name": "PostgreSQL Connection Exhaustion",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "postgres-db",
+      "targetServiceName": "Database (Postgres)",
+      "faultType": "DB Connection Saturation",
+      "severity": "Critical",
+      "duration": 45,
+      "elapsed": 45,
+      "status": "Recovered",
+      "result": "Connection pool ceiling reached",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "2 days ago",
+      "timestamp": "2026-10-28T14:15:00+00:00",
+      "description": "Simulate connection pool exhaustion on shared relational database.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "auth-service",
+        "catalog-service",
+        "inventory-service",
+        "notification-service",
+        "api-gateway"
+      ],
+      "levelMap": {
+        "postgres-db": 0,
+        "order-service": 1,
+        "auth-service": 1,
+        "catalog-service": 1,
+        "inventory-service": 1,
+        "notification-service": 1,
+        "api-gateway": 2
+      }
+    },
+    {
+      "id": "exp-104",
+      "name": "API Gateway 503 Outage Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "api-gateway",
+      "targetServiceName": "API Gateway",
+      "faultType": "HTTP 503",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 60,
+      "status": "Recovered",
+      "result": "Direct Ingress Outage",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "3 days ago",
+      "timestamp": "2026-10-27T10:00:00+00:00",
+      "description": "Simulate ingress reverse-proxy returning HTTP 503 Service Unavailable.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "external-clients"
+      ],
+      "levelMap": {
+        "api-gateway": 0,
+        "external-clients": 1
+      }
     }
-  ]
+  ],
+  "remediation_reviews": {}
 }

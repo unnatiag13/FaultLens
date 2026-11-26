@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/ui/Loading';
 import { EmptyState } from '../components/ui/EmptyState';
 import { experimentService } from '../services/experimentService';
@@ -11,13 +8,9 @@ import { applicationService } from '../services/applicationService';
 import {
   History,
   Search,
-  Filter,
   Flame,
   ChevronRight,
-  RotateCcw,
-  Download,
-  Calendar,
-  Layers
+  RotateCcw
 } from 'lucide-react';
 
 export function HistoryPage() {
@@ -27,7 +20,6 @@ export function HistoryPage() {
   const [experiments, setExperiments] = useState([]);
   const [applications, setApplications] = useState([]);
 
-  // Filters
   const [search, setSearch] = useState('');
   const [appFilter, setAppFilter] = useState('ALL');
   const [faultFilter, setFaultFilter] = useState('ALL');
@@ -80,7 +72,6 @@ export function HistoryPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Experiment History"
         subtitle="Complete audit trail of chaos resilience tests, telemetry blast-radius outcomes, and root-cause conclusions."
@@ -91,17 +82,16 @@ export function HistoryPage() {
       />
 
       {/* FILTER BAR */}
-      <div className="p-4 bg-panel border border-slate-800 rounded-xl space-y-3">
+      <div className="p-4 bg-white border border-stone-200 rounded-2xl shadow-card space-y-3">
         <div className="flex flex-col sm:flex-row items-center gap-3">
-          {/* Search bar */}
           <div className="relative flex-1 w-full">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
             <input
               type="text"
               placeholder="Search experiments by name, target service, or keywords..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-2 bg-space-950 rounded-lg border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-primary"
+              className="w-full pl-9 pr-3.5 py-2 bg-stone-50 rounded-xl border border-stone-200 text-xs text-stone-700 placeholder-stone-400 focus:outline-none focus:border-brand-primary"
             />
           </div>
 
@@ -112,21 +102,20 @@ export function HistoryPage() {
               setFaultFilter('ALL');
               setSeverityFilter('ALL');
             }}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-space-950 border border-slate-800 text-xs text-slate-400 hover:text-white transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Filters</span>
           </button>
         </div>
 
-        {/* Dropdown Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/60 text-xs font-mono">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-stone-100 text-xs font-mono">
           <div>
-            <span className="text-slate-500 text-[10px] block mb-1">Application:</span>
+            <span className="text-stone-400 text-[10px] block mb-1">Application:</span>
             <select
               value={appFilter}
               onChange={(e) => setAppFilter(e.target.value)}
-              className="w-full bg-space-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-primary"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-700 focus:outline-none focus:border-brand-primary"
             >
               <option value="ALL">All Applications</option>
               {applications.map((a) => (
@@ -138,11 +127,11 @@ export function HistoryPage() {
           </div>
 
           <div>
-            <span className="text-slate-500 text-[10px] block mb-1">Fault Type:</span>
+            <span className="text-stone-400 text-[10px] block mb-1">Fault Type:</span>
             <select
               value={faultFilter}
               onChange={(e) => setFaultFilter(e.target.value)}
-              className="w-full bg-space-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-primary"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-700 focus:outline-none focus:border-brand-primary"
             >
               <option value="ALL">All Fault Types</option>
               <option value="Service Failure">Service Failure</option>
@@ -153,11 +142,11 @@ export function HistoryPage() {
           </div>
 
           <div>
-            <span className="text-slate-500 text-[10px] block mb-1">Severity:</span>
+            <span className="text-stone-400 text-[10px] block mb-1">Severity:</span>
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="w-full bg-space-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-primary"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-700 focus:outline-none focus:border-brand-primary"
             >
               <option value="ALL">All Severities</option>
               <option value="Critical">Critical</option>
@@ -184,11 +173,11 @@ export function HistoryPage() {
           }}
         />
       ) : (
-        <div className="bg-panel border border-slate-800/80 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-card">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="bg-space-900/60 border-b border-slate-800 text-slate-400 text-[11px]">
+                <tr className="bg-stone-50 border-b border-stone-200 text-stone-500 text-[11px]">
                   <th className="py-3 px-4 font-semibold">Experiment</th>
                   <th className="py-3 px-4 font-semibold">Application</th>
                   <th className="py-3 px-4 font-semibold">Service</th>
@@ -199,35 +188,35 @@ export function HistoryPage() {
                   <th className="py-3 px-4 font-semibold text-right">Report</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-stone-100">
                 {filteredExperiments.map((exp) => (
                   <tr
                     key={exp.id}
                     onClick={() => navigate(`/experiments/${exp.id}`)}
-                    className="hover:bg-slate-900/50 cursor-pointer transition-colors group"
+                    className="hover:bg-stone-50 cursor-pointer transition-colors group"
                   >
-                    <td className="py-4 px-4 font-sans font-medium text-slate-200 group-hover:text-brand-cyan">
+                    <td className="py-4 px-4 font-sans font-medium text-stone-800 group-hover:text-brand-primary">
                       <div className="flex items-center gap-2">
-                        <Flame className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                        <Flame className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                         <span className="truncate max-w-[200px]">{exp.name}</span>
                       </div>
                     </td>
 
-                    <td className="py-4 px-4 text-slate-300">
+                    <td className="py-4 px-4 text-stone-600">
                       {exp.applicationName}
                     </td>
 
-                    <td className="py-4 px-4 text-slate-200 font-semibold">
+                    <td className="py-4 px-4 text-stone-800 font-semibold">
                       {exp.targetServiceName}
                     </td>
 
-                    <td className="py-4 px-4 text-slate-400 text-[11px]">
+                    <td className="py-4 px-4 text-stone-500 text-[11px]">
                       {exp.faultType}
                     </td>
 
                     <td className="py-4 px-4">
                       <span className={`text-[11px] font-semibold ${
-                        exp.severity === 'Critical' || exp.severity === 'High' ? 'text-rose-400' : 'text-amber-400'
+                        exp.severity === 'Critical' || exp.severity === 'High' ? 'text-rose-600' : 'text-amber-600'
                       }`}>
                         {exp.severity}
                       </span>
@@ -235,18 +224,18 @@ export function HistoryPage() {
 
                     <td className="py-4 px-4">
                       <span className={`text-[11px] font-bold ${
-                        exp.result.includes('Impact') ? 'text-rose-400' : 'text-amber-400'
+                        exp.result.includes('Impact') ? 'text-rose-600' : 'text-amber-600'
                       }`}>
                         {exp.result}
                       </span>
                     </td>
 
-                    <td className="py-4 px-4 text-slate-400 text-[11px]">
+                    <td className="py-4 px-4 text-stone-500 text-[11px]">
                       {exp.date}
                     </td>
 
                     <td className="py-4 px-4 text-right">
-                      <span className="text-xs text-brand-cyan group-hover:underline inline-flex items-center gap-1 font-sans font-medium">
+                      <span className="text-xs text-brand-teal group-hover:underline inline-flex items-center gap-1 font-sans font-medium">
                         View <ChevronRight className="w-3 h-3" />
                       </span>
                     </td>

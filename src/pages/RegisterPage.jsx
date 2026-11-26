@@ -6,7 +6,6 @@ import { useToast } from '../context/ToastContext';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 
-// Password strength checker
 function getPasswordStrength(pwd) {
   if (!pwd) return { score: 0, label: '', color: '' };
   let score = 0;
@@ -78,8 +77,6 @@ export function RegisterPage() {
     setGoogleLoading(true);
     setServerError('');
     try {
-      // Google OAuth placeholder — wire to real OAuth provider here
-      // e.g. window.location.href = '/api/auth/google'
       await new Promise((r) => setTimeout(r, 800));
       addToast('Google Sign-Up', 'Google OAuth integration required. Configure your OAuth provider.', 'warning');
     } catch (err) {
@@ -90,34 +87,34 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-space-950 text-slate-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8 space-bg relative">
+    <div className="min-h-screen bg-space-950 text-stone-800 flex flex-col justify-center py-12 sm:px-6 lg:px-8 space-bg relative">
 
       {/* Logo */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2.5 mb-6 group">
-          <div className="w-9 h-9 rounded-xl bg-[#111111] border border-[#2E2E2E] flex items-center justify-center group-hover:border-brand-primary transition-colors shadow-inner">
-            <GitFork className="w-5 h-5 text-brand-primary rotate-90" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-primary to-amber-500 flex items-center justify-center group-hover:shadow-glow-primary transition-shadow">
+            <GitFork className="w-5 h-5 text-white rotate-90" />
           </div>
-          <span className="font-bold tracking-tight text-lg text-white">
+          <span className="font-bold tracking-tight text-lg text-stone-900">
             FAULT<span className="text-brand-primary">LENS</span>
           </span>
         </Link>
 
-        <h2 className="text-2xl font-bold tracking-tight text-white">
+        <h2 className="text-2xl font-bold tracking-tight text-stone-900">
           Create your FaultLens account
         </h2>
-        <p className="mt-1 text-xs text-[#888888]">
+        <p className="mt-1 text-xs text-stone-500">
           Deploy chaos experiments and map distributed microservice topologies.
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="bg-[#0D0D0D] border border-[#1F1F1F] rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div className="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-elevated">
 
           {/* Server Error */}
           {serverError && (
-            <div className="mb-5 p-3 rounded-lg bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
               <span>{serverError}</span>
             </div>
           )}
@@ -127,10 +124,10 @@ export function RegisterPage() {
             type="button"
             onClick={handleGoogleSignUp}
             disabled={googleLoading || loading}
-            className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-lg bg-[#111111] hover:bg-[#1A1A1A] border border-[#2E2E2E] hover:border-[#3D3D3D] text-slate-200 text-sm font-medium transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed mb-5"
+            className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 hover:border-stone-300 text-stone-700 text-sm font-medium transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed mb-5"
           >
             {googleLoading ? (
-              <svg className="w-4 h-4 animate-spin text-[#888888]" fill="none" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 animate-spin text-stone-400" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
               </svg>
@@ -147,15 +144,14 @@ export function RegisterPage() {
 
           {/* Divider */}
           <div className="flex items-center gap-3 mb-5">
-            <div className="flex-1 h-px bg-[#1F1F1F]" />
-            <span className="text-[11px] text-[#555555] font-mono">or create with email</span>
-            <div className="flex-1 h-px bg-[#1F1F1F]" />
+            <div className="flex-1 h-px bg-stone-200" />
+            <span className="text-[11px] text-stone-400 font-mono">or create with email</span>
+            <div className="flex-1 h-px bg-stone-200" />
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
 
-            {/* Full Name */}
             <Input
               label="Full Name"
               placeholder="Your full name"
@@ -170,7 +166,6 @@ export function RegisterPage() {
               required
             />
 
-            {/* Email */}
             <Input
               label="Email"
               type="email"
@@ -206,14 +201,13 @@ export function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
-                  className="absolute right-3 top-8 text-[#555555] hover:text-slate-300 transition-colors"
+                  className="absolute right-3 top-8 text-stone-400 hover:text-stone-600 transition-colors"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
 
-              {/* Password strength bar */}
               {password && (
                 <div className="mt-2 space-y-1">
                   <div className="flex gap-1">
@@ -221,16 +215,16 @@ export function RegisterPage() {
                       <div
                         key={i}
                         className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-                          i <= strength.score ? strength.color : 'bg-[#2E2E2E]'
+                          i <= strength.score ? strength.color : 'bg-stone-200'
                         }`}
                       />
                     ))}
                   </div>
-                  <p className="text-[10px] font-mono text-[#888888]">
+                  <p className="text-[10px] font-mono text-stone-500">
                     Strength: <span className={
-                      strength.label === 'Strong' ? 'text-emerald-400' :
-                      strength.label === 'Good' ? 'text-amber-400' :
-                      strength.label === 'Fair' ? 'text-brand-primary' : 'text-rose-400'
+                      strength.label === 'Strong' ? 'text-emerald-600' :
+                      strength.label === 'Good' ? 'text-amber-600' :
+                      strength.label === 'Fair' ? 'text-brand-primary' : 'text-rose-600'
                     }>{strength.label}</span>
                   </p>
                 </div>
@@ -256,17 +250,16 @@ export function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirm((p) => !p)}
-                className="absolute right-3 top-8 text-[#555555] hover:text-slate-300 transition-colors"
+                className="absolute right-3 top-8 text-stone-400 hover:text-stone-600 transition-colors"
                 tabIndex={-1}
               >
                 {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
-              {/* Match indicator */}
               {confirmPassword && password && (
                 <div className="absolute right-9 top-8">
                   {password === confirmPassword
-                    ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    : <XCircle className="w-4 h-4 text-rose-400" />
+                    ? <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    : <XCircle className="w-4 h-4 text-rose-500" />
                   }
                 </div>
               )}
@@ -286,8 +279,8 @@ export function RegisterPage() {
             </div>
           </form>
 
-          <div className="mt-5 pt-4 border-t border-[#1F1F1F] text-center">
-            <div className="flex items-center justify-center gap-1.5 text-xs text-[#888888]">
+          <div className="mt-5 pt-4 border-t border-stone-100 text-center">
+            <div className="flex items-center justify-center gap-1.5 text-xs text-stone-500">
               <span>Already have an account?</span>
               <Link to="/login" className="text-brand-primary hover:underline font-medium">
                 Sign in
@@ -296,7 +289,7 @@ export function RegisterPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-[#555555] font-mono">
+        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-stone-400 font-mono">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           <span>Non-destructive chaos testing platform • Strict isolation</span>
         </div>

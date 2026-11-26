@@ -10,19 +10,19 @@ export function PageHeader({
   badge,
 }) {
   return (
-    <div className="mb-6 pb-4 border-b border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="mb-6 pb-4 border-b border-stone-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         {breadcrumbs.length > 0 && (
-          <nav className="flex items-center gap-1.5 text-[11px] text-slate-500 mb-1.5 font-mono">
+          <nav className="flex items-center gap-1.5 text-[11px] text-stone-400 mb-1.5 font-mono">
             {breadcrumbs.map((crumb, idx) => (
               <React.Fragment key={idx}>
-                {idx > 0 && <ChevronRight className="w-3 h-3 text-slate-600" />}
+                {idx > 0 && <ChevronRight className="w-3 h-3 text-stone-300" />}
                 {crumb.to ? (
-                  <Link to={crumb.to} className="hover:text-slate-300 transition-colors">
+                  <Link to={crumb.to} className="hover:text-stone-600 transition-colors">
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="text-slate-400 font-medium">{crumb.label}</span>
+                  <span className="text-stone-500 font-medium">{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
@@ -30,14 +30,14 @@ export function PageHeader({
         )}
 
         <div className="flex items-center gap-3">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-800">
             {title}
           </h1>
           {badge && <div>{badge}</div>}
         </div>
 
         {subtitle && (
-          <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed max-w-3xl">
+          <p className="text-xs sm:text-sm text-stone-500 mt-1 leading-relaxed max-w-3xl">
             {subtitle}
           </p>
         )}

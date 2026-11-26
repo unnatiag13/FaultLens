@@ -14,13 +14,8 @@ import {
   Flame,
   GitFork,
   Server,
-  Layers,
-  Shield,
-  Activity,
   AlertTriangle,
-  Clock,
-  ExternalLink,
-  ChevronRight
+  ExternalLink
 } from 'lucide-react';
 
 export function ApplicationDetailsPage() {
@@ -81,7 +76,6 @@ export function ApplicationDetailsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title={app?.name || 'E-Commerce Platform'}
         subtitle={app?.description}
@@ -118,62 +112,62 @@ export function ApplicationDetailsPage() {
         }
       />
 
-      {/* Overview Cards: Services (8), Dependencies (11), Experiments (12), Active Issues (1) */}
+      {/* Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-panel border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-slate-400">Total Services</span>
-            <p className="text-2xl font-bold font-mono text-white mt-1">{app?.servicesCount || 8}</p>
-            <p className="text-[10px] text-cyan-400 font-mono mt-0.5">Microservices & DBs</p>
+            <span className="text-xs text-stone-500">Total Services</span>
+            <p className="text-2xl font-bold font-mono text-stone-900 mt-1">{app?.servicesCount || 8}</p>
+            <p className="text-[10px] text-brand-primary font-mono mt-0.5">Microservices & DBs</p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-blue-950/60 border border-blue-800/50 flex items-center justify-center text-blue-400">
+          <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-brand-primary">
             <Server className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-panel border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-slate-400">Dependencies</span>
-            <p className="text-2xl font-bold font-mono text-white mt-1">{app?.dependenciesCount || 11}</p>
-            <p className="text-[10px] text-emerald-400 font-mono mt-0.5">Topological edges</p>
+            <span className="text-xs text-stone-500">Dependencies</span>
+            <p className="text-2xl font-bold font-mono text-stone-900 mt-1">{app?.dependenciesCount || 11}</p>
+            <p className="text-[10px] text-brand-teal font-mono mt-0.5">Topological edges</p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-cyan-950/60 border border-cyan-800/50 flex items-center justify-center text-cyan-400">
+          <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-brand-teal">
             <GitFork className="w-4 h-4 rotate-90" />
           </div>
         </div>
 
-        <div className="bg-panel border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-slate-400">Resilience Tests</span>
-            <p className="text-2xl font-bold font-mono text-white mt-1">{app?.experimentsCount || 12}</p>
-            <p className="text-[10px] text-rose-400 font-mono mt-0.5">Chaos injection runs</p>
+            <span className="text-xs text-stone-500">Resilience Tests</span>
+            <p className="text-2xl font-bold font-mono text-stone-900 mt-1">{app?.experimentsCount || 12}</p>
+            <p className="text-[10px] text-rose-500 font-mono mt-0.5">Chaos injection runs</p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-rose-950/60 border border-rose-800/50 flex items-center justify-center text-rose-400">
+          <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-500">
             <Flame className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-panel border border-slate-800/80 rounded-xl p-4 flex items-center justify-between">
+        <div className="bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-slate-400">Active Issues</span>
-            <p className="text-2xl font-bold font-mono text-amber-300 mt-1">{app?.activeIssues || 1}</p>
-            <p className="text-[10px] text-amber-400 font-mono mt-0.5">Pending RCA fix</p>
+            <span className="text-xs text-stone-600">Active Issues</span>
+            <p className="text-2xl font-bold font-mono text-amber-700 mt-1">{app?.activeIssues || 1}</p>
+            <p className="text-[10px] text-amber-600 font-mono mt-0.5">Pending RCA fix</p>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-amber-950/60 border border-amber-800/50 flex items-center justify-center text-amber-400">
+          <div className="w-9 h-9 rounded-xl bg-white border border-orange-200 flex items-center justify-center text-amber-500 shadow-sm">
             <AlertTriangle className="w-4 h-4" />
           </div>
         </div>
       </div>
 
       {/* QUICK GRAPH JUMP BANNER */}
-      <div className="p-4 rounded-xl bg-space-900 border border-slate-800 flex items-center justify-between">
+      <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-card flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-cyan-950/80 border border-cyan-700/60 flex items-center justify-center text-cyan-400">
+          <div className="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-brand-teal">
             <GitFork className="w-4 h-4 rotate-90" />
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-white">Full Application Dependency Graph</h4>
-            <p className="text-[11px] text-slate-400">Explore interactive nodes, failure blast radius, and network hops.</p>
+            <h4 className="text-xs font-semibold text-stone-900">Full Application Dependency Graph</h4>
+            <p className="text-[11px] text-stone-500">Explore interactive nodes, failure blast radius, and network hops.</p>
           </div>
         </div>
         <Link to={`/applications/${app?.id || 'app-ecommerce'}/graph`}>
@@ -195,7 +189,7 @@ export function ApplicationDetailsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-500 text-[11px]">
+                <tr className="border-b border-stone-200 text-stone-400 text-[11px]">
                   <th className="pb-2.5 font-medium">Service Name</th>
                   <th className="pb-2.5 font-medium">Type</th>
                   <th className="pb-2.5 font-medium">Port</th>
@@ -205,16 +199,16 @@ export function ApplicationDetailsPage() {
                   <th className="pb-2.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-stone-100">
                 {services.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-900/50 transition-colors">
-                    <td className="py-3 font-sans font-medium text-slate-200">
+                  <tr key={s.id} className="hover:bg-stone-50 transition-colors">
+                    <td className="py-3 font-sans font-medium text-stone-800">
                       {s.name}
                     </td>
-                    <td className="py-3 text-slate-400 text-[11px]">
+                    <td className="py-3 text-stone-500 text-[11px]">
                       {s.type}
                     </td>
-                    <td className="py-3 text-slate-400">
+                    <td className="py-3 text-stone-500">
                       :{s.port}
                     </td>
                     <td className="py-3">
@@ -222,18 +216,18 @@ export function ApplicationDetailsPage() {
                         {s.status.toUpperCase()}
                       </Badge>
                     </td>
-                    <td className="py-3 text-slate-300">
+                    <td className="py-3 text-stone-700">
                       {s.responseTime}
                     </td>
                     <td className="py-3">
-                      <span className={s.status === 'critical' ? 'text-rose-400 font-bold' : s.status === 'degraded' ? 'text-amber-400' : 'text-emerald-400'}>
+                      <span className={s.status === 'critical' ? 'text-rose-600 font-bold' : s.status === 'degraded' ? 'text-amber-600' : 'text-emerald-600'}>
                         {s.errorRate}
                       </span>
                     </td>
                     <td className="py-3 text-right">
                       <button
                         onClick={() => navigate(`/experiments/new?targetService=${s.id}`)}
-                        className="text-xs text-rose-400 hover:text-rose-300 font-sans hover:underline"
+                        className="text-xs text-rose-600 hover:text-rose-700 font-sans font-medium hover:underline"
                       >
                         Inject Fault
                       </button>
@@ -256,7 +250,7 @@ export function ApplicationDetailsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-500 text-[11px]">
+                <tr className="border-b border-stone-200 text-stone-400 text-[11px]">
                   <th className="pb-2.5 font-medium">Experiment</th>
                   <th className="pb-2.5 font-medium">Target</th>
                   <th className="pb-2.5 font-medium">Fault</th>
@@ -265,26 +259,26 @@ export function ApplicationDetailsPage() {
                   <th className="pb-2.5 font-medium text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-stone-100">
                 {experiments.map((exp) => (
-                  <tr key={exp.id} className="hover:bg-slate-900/50 transition-colors">
-                    <td className="py-3 font-sans font-medium text-slate-200">
+                  <tr key={exp.id} className="hover:bg-stone-50 transition-colors">
+                    <td className="py-3 font-sans font-medium text-stone-800">
                       {exp.name}
                     </td>
-                    <td className="py-3 text-slate-300">
+                    <td className="py-3 text-stone-600">
                       {exp.targetServiceName}
                     </td>
-                    <td className="py-3 text-slate-400">
+                    <td className="py-3 text-stone-500">
                       {exp.faultType}
                     </td>
                     <td className="py-3">
-                      <span className="text-[11px] text-amber-300">{exp.severity}</span>
+                      <span className="text-[11px] text-amber-600 font-semibold">{exp.severity}</span>
                     </td>
-                    <td className="py-3 font-semibold text-rose-400">
+                    <td className="py-3 font-semibold text-rose-600">
                       {exp.result}
                     </td>
                     <td className="py-3 text-right">
-                      <Link to={`/experiments/${exp.id}`} className="text-brand-cyan hover:underline">
+                      <Link to={`/experiments/${exp.id}`} className="text-brand-teal hover:underline font-medium">
                         Report →
                       </Link>
                     </td>

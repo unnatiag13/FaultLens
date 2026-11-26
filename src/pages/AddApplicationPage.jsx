@@ -10,14 +10,11 @@ import { applicationService } from '../services/applicationService';
 import { MOCK_COMPOSE_TEMPLATE } from '../data/mockData';
 import {
   UploadCloud,
-  FileCode,
   Shield,
   CheckCircle2,
   Loader2,
   GitFork,
-  ArrowRight,
-  Server,
-  Layers
+  ArrowRight
 } from 'lucide-react';
 
 export function AddApplicationPage() {
@@ -30,9 +27,8 @@ export function AddApplicationPage() {
   const [connectionType, setConnectionType] = useState('docker-compose');
   const [environment, setEnvironment] = useState('Testing');
   const [composeYaml, setComposeYaml] = useState(MOCK_COMPOSE_TEMPLATE);
-  const [isolationEnabled, setIsolationEnabled] = useState(true);
+  const [isolationEnabled] = useState(true);
 
-  // Connection Workflow Progress State
   const [isConnecting, setIsConnecting] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -46,23 +42,6 @@ export function AddApplicationPage() {
     { id: 5, label: 'Preparing application topology graph' },
   ];
 
-  const discoveredServices = [
-    'API Gateway (port: 8080)',
-    'Auth Service (port: 8081)',
-    'Order Service (port: 8082)',
-    'Payment Service (port: 8083)',
-    'Inventory Service (port: 8084)',
-    'Database (port: 5432)',
-  ];
-
-  const discoveredDependencies = [
-    'API Gateway → Auth Service',
-    'API Gateway → Order Service',
-    'Order Service → Payment Service',
-    'Order Service → Inventory Service',
-    'Payment Service → Database',
-  ];
-
   const handleConnect = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -70,7 +49,6 @@ export function AddApplicationPage() {
     setIsConnecting(true);
     setCurrentStep(1);
 
-    // Simulate progressive connection stages
     const advanceStage = (step) =>
       new Promise((res) => {
         setTimeout(() => {
@@ -116,7 +94,7 @@ export function AddApplicationPage() {
         ]}
       />
 
-      {/* STAGE 1: CONFIGURATION FORM (Shown before progress is completed) */}
+      {/* STAGE 1: CONFIGURATION FORM */}
       {!isCompleted && !isConnecting && (
         <form onSubmit={handleConnect} className="space-y-6">
           <Card>
@@ -168,15 +146,15 @@ export function AddApplicationPage() {
 
               {/* Compose upload / editor */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-stone-600 mb-1.5">
                   Upload or Paste docker-compose.yml
                 </label>
-                <div className="border border-dashed border-slate-700 rounded-lg p-4 bg-space-950/70 text-center mb-3">
-                  <UploadCloud className="w-6 h-6 text-brand-cyan mx-auto mb-1.5" />
-                  <p className="text-xs text-slate-300">
+                <div className="border border-dashed border-stone-300 rounded-xl p-4 bg-stone-50 text-center mb-3">
+                  <UploadCloud className="w-6 h-6 text-brand-primary mx-auto mb-1.5" />
+                  <p className="text-xs text-stone-700">
                     Drag and drop your compose file, or edit configuration below
                   </p>
-                  <p className="text-[10px] text-slate-500 font-mono mt-0.5">Supports compose versions 3.x with network aliases</p>
+                  <p className="text-[10px] text-stone-400 font-mono mt-0.5">Supports compose versions 3.x with network aliases</p>
                 </div>
 
                 <Textarea
@@ -188,17 +166,17 @@ export function AddApplicationPage() {
               </div>
 
               {/* Isolation Switch & Notice */}
-              <div className="p-3.5 rounded-lg bg-space-950 border border-slate-800 space-y-2">
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span className="text-xs font-semibold text-white">Environment Isolation</span>
+                    <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span className="text-xs font-semibold text-emerald-900">Environment Isolation</span>
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+                  <span className="text-[10px] font-mono text-emerald-700 bg-white px-2 py-0.5 rounded-md border border-emerald-200">
                     Mandatory: Enabled
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-emerald-700 leading-relaxed">
                   FaultLens is designed to operate against isolated environments and should not directly modify production systems.
                 </p>
               </div>
@@ -222,18 +200,17 @@ export function AddApplicationPage() {
       {isConnecting && (
         <Card className="p-8">
           <div className="text-center max-w-md mx-auto space-y-6">
-            <div className="w-12 h-12 rounded-xl bg-space-950 border border-slate-700 flex items-center justify-center text-brand-cyan mx-auto shadow-inner">
-              <Loader2 className="w-6 h-6 animate-spin text-cyan-400" />
+            <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-brand-primary mx-auto">
+              <Loader2 className="w-6 h-6 animate-spin" />
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-white">Connecting Application...</h3>
-              <p className="text-xs text-slate-400 mt-1 font-mono">
+              <h3 className="text-base font-bold text-stone-900">Connecting Application...</h3>
+              <p className="text-xs text-stone-500 mt-1 font-mono">
                 Executing automated topology scanner on {name}
               </p>
             </div>
 
-            {/* Stages Tracker */}
             <div className="space-y-3 text-left font-mono text-xs">
               {stages.map((stage) => {
                 const isPassed = currentStep > stage.id;
@@ -242,21 +219,21 @@ export function AddApplicationPage() {
                 return (
                   <div
                     key={stage.id}
-                    className={`flex items-center justify-between p-2.5 rounded-lg border transition-colors ${
+                    className={`flex items-center justify-between p-2.5 rounded-xl border transition-colors ${
                       isPassed
-                        ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                         : isCurrent
-                        ? 'bg-blue-950/40 border-blue-700/60 text-blue-200'
-                        : 'bg-space-950/50 border-slate-800 text-slate-500'
+                        ? 'bg-orange-50 border-orange-200 text-orange-800'
+                        : 'bg-stone-50 border-stone-200 text-stone-400'
                     }`}
                   >
                     <span>{stage.label}</span>
                     {isPassed ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                     ) : isCurrent ? (
-                      <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-brand-primary animate-ping" />
                     ) : (
-                      <span className="w-2 h-2 rounded-full bg-slate-700" />
+                      <span className="w-2 h-2 rounded-full bg-stone-300" />
                     )}
                   </div>
                 );
@@ -266,17 +243,17 @@ export function AddApplicationPage() {
         </Card>
       )}
 
-      {/* STAGE 3: APPLICATION CONNECTED SUCCESSFULLY & DISCOVERY REVIEW */}
+      {/* STAGE 3: APPLICATION CONNECTED SUCCESSFULLY */}
       {isCompleted && (
         <div className="space-y-6 animate-fade-in">
-          <div className="p-6 rounded-xl bg-emerald-950/20 border border-emerald-800/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-card">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-700/80 flex items-center justify-center text-emerald-400 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Application Connected Successfully</h3>
-                <p className="text-xs text-emerald-300 font-mono">
+                <h3 className="text-base font-bold text-stone-900">Application Connected Successfully</h3>
+                <p className="text-xs text-emerald-700 font-mono">
                   Sandbox isolation verified. Topological analysis completed.
                 </p>
               </div>
@@ -293,19 +270,18 @@ export function AddApplicationPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Services Discovered */}
             <Card>
               <CardHeader>
                 <CardTitle>
-  Services Discovered ({createdApp?.discoveredServices?.length ?? createdApp?.servicesCount ?? 0})
-</CardTitle>
+                  Services Discovered ({createdApp?.discoveredServices?.length ?? createdApp?.servicesCount ?? 0})
+                </CardTitle>
                 <CardDescription>Identified processes with exposed ports and health endpoints</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2 font-mono text-xs">
                   {(createdApp?.discoveredServices ?? []).map((srv, idx) => (
-                    <div key={idx} className="flex items-center gap-2 p-2 rounded bg-space-950 border border-slate-800 text-slate-200">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <div key={idx} className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-700">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>{srv}</span>
                     </div>
                   ))}
@@ -313,19 +289,18 @@ export function AddApplicationPage() {
               </CardContent>
             </Card>
 
-            {/* Dependencies Discovered */}
             <Card>
               <CardHeader>
                 <CardTitle>
-  Dependencies Discovered ({createdApp?.discoveredDependencies?.length ?? createdApp?.dependenciesCount ?? 0})
-</CardTitle>
+                  Dependencies Discovered ({createdApp?.discoveredDependencies?.length ?? createdApp?.dependenciesCount ?? 0})
+                </CardTitle>
                 <CardDescription>Mapped communication edges and container link cascades</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2 font-mono text-xs">
                   {(createdApp?.discoveredDependencies ?? []).map((dep, idx) => (
-                    <div key={idx} className="flex items-center gap-2 p-2 rounded bg-space-950 border border-slate-800 text-brand-cyan">
-                      <span className="text-slate-400">→</span>
+                    <div key={idx} className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-brand-teal font-medium">
+                      <span className="text-stone-400">→</span>
                       <span>{dep}</span>
                     </div>
                   ))}

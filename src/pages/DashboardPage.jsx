@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { DependencyGraph } from '../components/graph/DependencyGraph';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/ui/Loading';
@@ -18,11 +17,7 @@ import {
   AlertTriangle,
   ArrowRight,
   PlusCircle,
-  Activity,
-  CheckCircle2,
-  Clock,
   Sparkles,
-  Zap,
   ExternalLink
 } from 'lucide-react';
 
@@ -68,12 +63,10 @@ export function DashboardPage() {
     };
   }, [selectedApp?.id]);
 
-  // Greeting calculation
   const getGreeting = () => {
     return 'Good morning';
   };
 
-  // Health counts
   const healthyCount = services.filter((s) => s.status === 'healthy').length || 5;
   const degradedCount = services.filter((s) => s.status === 'degraded' || s.status === 'warning').length || 2;
   const failedCount = services.filter((s) => s.status === 'critical' || s.status === 'failed').length || 1;
@@ -117,79 +110,79 @@ export function DashboardPage() {
       {/* 4 SUMMARY STAT CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Applications */}
-        <div className="bg-panel border border-[#1F1F1F] rounded-xl p-4 flex items-center justify-between shadow-sm">
+        <div className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-[#888888] font-medium">Applications</span>
+            <span className="text-xs text-stone-500 font-medium">Applications</span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-mono text-white">3</span>
-              <span className="text-[11px] text-[#555555] font-mono">Isolated</span>
+              <span className="text-2xl font-bold font-mono text-stone-900">3</span>
+              <span className="text-[11px] text-stone-400 font-mono">Isolated</span>
             </div>
-            <p className="text-[10px] text-emerald-400 mt-1 font-mono">● All Sandboxed</p>
+            <p className="text-[10px] text-emerald-600 mt-1 font-mono font-medium">● All Sandboxed</p>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary">
+          <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-brand-primary">
             <Layers className="w-5 h-5" />
           </div>
         </div>
 
         {/* Services */}
-        <div className="bg-panel border border-[#1F1F1F] rounded-xl p-4 flex items-center justify-between shadow-sm">
+        <div className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-[#888888] font-medium">Services Discovered</span>
+            <span className="text-xs text-stone-500 font-medium">Services Discovered</span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-mono text-white">18</span>
-              <span className="text-[11px] text-[#555555] font-mono">across clusters</span>
+              <span className="text-2xl font-bold font-mono text-stone-900">18</span>
+              <span className="text-[11px] text-stone-400 font-mono">across clusters</span>
             </div>
-            <p className="text-[10px] text-brand-primary mt-1 font-mono">11 Topological Edges</p>
+            <p className="text-[10px] text-brand-teal mt-1 font-mono font-medium">11 Topological Edges</p>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-brand-teal">
             <Server className="w-5 h-5" />
           </div>
         </div>
 
         {/* Experiments */}
-        <div className="bg-panel border border-[#1F1F1F] rounded-xl p-4 flex items-center justify-between shadow-sm">
+        <div className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-[#888888] font-medium">Resilience Tests</span>
+            <span className="text-xs text-stone-500 font-medium">Resilience Tests</span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-mono text-white">24</span>
-              <span className="text-[11px] text-[#555555] font-mono">executed</span>
+              <span className="text-2xl font-bold font-mono text-stone-900">24</span>
+              <span className="text-[11px] text-stone-400 font-mono">executed</span>
             </div>
-            <p className="text-[10px] text-rose-400 mt-1 font-mono">Last: 2 hours ago</p>
+            <p className="text-[10px] text-rose-600 mt-1 font-mono font-medium">Last: 2 hours ago</p>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-rose-950/60 border border-rose-800/50 flex items-center justify-center text-rose-400">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-500">
             <Flame className="w-5 h-5" />
           </div>
         </div>
 
         {/* Active Issues */}
-        <div className="bg-panel border border-[#1F1F1F] rounded-xl p-4 flex items-center justify-between shadow-sm">
+        <div className="bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100/80 border border-orange-200 rounded-2xl p-4 flex items-center justify-between shadow-card">
           <div>
-            <span className="text-xs text-[#888888] font-medium">Active Anomalies</span>
+            <span className="text-xs text-stone-600 font-medium">Active Anomalies</span>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-bold font-mono text-brand-primary">2</span>
-              <span className="text-[11px] text-[#555555] font-mono">impact signals</span>
+              <span className="text-[11px] text-stone-500 font-mono">impact signals</span>
             </div>
-            <p className="text-[10px] text-brand-primary mt-1 font-mono">1 Root Cause Identified</p>
+            <p className="text-[10px] text-orange-700 mt-1 font-mono font-medium">1 Root Cause Identified</p>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary">
+          <div className="w-10 h-10 rounded-xl bg-white/80 border border-orange-200 flex items-center justify-center text-brand-primary shadow-sm">
             <AlertTriangle className="w-5 h-5" />
           </div>
         </div>
       </div>
 
       {/* APPLICATION HEALTH BREAKDOWN CARD */}
-      <div className="bg-panel border border-[#1F1F1F] rounded-xl p-4 sm:p-5 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-800/80">
+      <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 shadow-card">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-stone-100">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-stone-900">
                 Application Health: {selectedApp?.name || 'E-Commerce Platform'}
               </h3>
               <Badge variant="warning" size="sm">
                 Operational (Degraded)
               </Badge>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-stone-500 mt-0.5">
               Target microservices topology running in {selectedApp?.environment || 'Docker Compose Isolated Sandbox'}
             </p>
           </div>
@@ -197,24 +190,24 @@ export function DashboardPage() {
           <div className="flex items-center gap-3 text-xs font-mono">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span className="text-slate-300">{healthyCount} Healthy</span>
+              <span className="text-stone-600">{healthyCount} Healthy</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-              <span className="text-amber-300">{degradedCount} Degraded</span>
+              <span className="text-amber-700">{degradedCount} Degraded</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              <span className="text-rose-300">{failedCount} Failed</span>
+              <span className="text-rose-700">{failedCount} Failed</span>
             </div>
-            <div className="pl-2 border-l border-slate-800 text-slate-400">
+            <div className="pl-2 border-l border-stone-200 text-stone-400">
               Total: {totalServices} Services
             </div>
           </div>
         </div>
 
         {/* Visual Multi-Segment Health Bar */}
-        <div className="w-full h-2.5 rounded-full bg-slate-900 mt-4 overflow-hidden flex">
+        <div className="w-full h-2.5 rounded-full bg-stone-100 mt-4 overflow-hidden flex">
           <div
             className="h-full bg-emerald-500 transition-all duration-500"
             style={{ width: `${(healthyCount / totalServices) * 100}%` }}
@@ -237,20 +230,20 @@ export function DashboardPage() {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
+            <h2 className="text-base font-bold text-stone-900 tracking-tight flex items-center gap-2">
               <span>Application Dependency Map</span>
-              <span className="text-[10px] font-mono uppercase bg-space-900 px-2 py-0.5 rounded text-cyan-400 border border-slate-800">
+              <span className="text-[10px] font-mono uppercase bg-teal-50 px-2 py-0.5 rounded-md text-brand-teal border border-teal-200">
                 Interactive Graph
               </span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-stone-500 mt-0.5">
               Select any node to inspect live telemetry, socket relationships, or trigger isolated chaos tests.
             </p>
           </div>
 
           <Link
             to={`/applications/${selectedApp?.id || 'app-ecommerce'}/graph`}
-            className="text-xs font-mono text-brand-cyan hover:underline flex items-center gap-1"
+            className="text-xs font-mono text-brand-teal hover:underline flex items-center gap-1"
           >
             <span>Full Canvas View</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -269,11 +262,11 @@ export function DashboardPage() {
       {/* LOWER SECTION: RECENT EXPERIMENTS & ACTIVE ANOMALIES */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Recent Experiments Table */}
-        <div className="lg:col-span-8 bg-panel border border-slate-800/80 rounded-xl p-5 shadow-sm">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800/80">
+        <div className="lg:col-span-8 bg-white border border-stone-200 rounded-2xl p-5 shadow-card">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-stone-100">
             <div>
-              <h3 className="text-sm font-semibold text-white">Recent Controlled Experiments</h3>
-              <p className="text-xs text-slate-400">Chaos fault simulations executed within the isolated sandbox</p>
+              <h3 className="text-sm font-semibold text-stone-900">Recent Controlled Experiments</h3>
+              <p className="text-xs text-stone-500">Chaos fault simulations executed within the isolated sandbox</p>
             </div>
             <Link to="/experiments">
               <Button variant="ghost" size="sm">
@@ -285,7 +278,7 @@ export function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="border-b border-slate-800/80 text-slate-500 text-[11px]">
+                <tr className="border-b border-stone-200 text-stone-400 text-[11px]">
                   <th className="pb-2.5 font-medium">Experiment</th>
                   <th className="pb-2.5 font-medium">Target Service</th>
                   <th className="pb-2.5 font-medium">Fault Type</th>
@@ -293,20 +286,20 @@ export function DashboardPage() {
                   <th className="pb-2.5 font-medium text-right">Result</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-stone-100">
                 {recentExperiments.slice(0, 4).map((exp) => (
                   <tr
                     key={exp.id}
                     onClick={() => navigate(`/experiments/${exp.id}`)}
-                    className="hover:bg-slate-900/50 cursor-pointer transition-colors group"
+                    className="hover:bg-stone-50 cursor-pointer transition-colors group"
                   >
-                    <td className="py-3 font-sans font-medium text-slate-200 group-hover:text-brand-cyan">
+                    <td className="py-3 font-sans font-medium text-stone-800 group-hover:text-brand-primary">
                       {exp.name}
                     </td>
-                    <td className="py-3 text-slate-300">
+                    <td className="py-3 text-stone-600">
                       {exp.targetServiceName}
                     </td>
-                    <td className="py-3 text-slate-400 text-[11px]">
+                    <td className="py-3 text-stone-400 text-[11px]">
                       {exp.faultType}
                     </td>
                     <td className="py-3">
@@ -316,7 +309,7 @@ export function DashboardPage() {
                     </td>
                     <td className="py-3 text-right">
                       <span className={`text-[11px] font-semibold ${
-                        exp.result.includes('Impact') ? 'text-rose-400' : 'text-amber-400'
+                        exp.result.includes('Impact') ? 'text-rose-600' : 'text-amber-600'
                       }`}>
                         {exp.result}
                       </span>
@@ -331,26 +324,26 @@ export function DashboardPage() {
         {/* RCA & Remediation Quick Summary */}
         <div className="lg:col-span-4 space-y-4">
           {/* Active RCA Card */}
-          <div className="bg-panel border border-slate-800/80 rounded-xl p-4 shadow-sm space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
-              <span className="text-[11px] font-mono uppercase text-rose-400 font-semibold flex items-center gap-1.5">
+          <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-card space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-stone-100">
+              <span className="text-[11px] font-mono uppercase text-rose-600 font-semibold flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5" />
                 Latest Root Cause
               </span>
-              <span className="text-[10px] font-mono text-slate-400 bg-space-950 px-2 py-0.5 rounded border border-slate-800">
+              <span className="text-[10px] font-mono text-stone-500 bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200">
                 94% Confidence
               </span>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-white">Payment Service Failure</h4>
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+              <h4 className="text-sm font-bold text-stone-900">Payment Service Failure</h4>
+              <p className="text-xs text-stone-500 mt-1 leading-relaxed">
                 Cascaded to Order Service within 2.3 seconds due to missing circuit breaker fallbacks.
               </p>
             </div>
 
             <div className="pt-2 flex items-center justify-between">
-              <Link to="/analysis/root-cause" className="text-xs text-brand-cyan hover:underline font-mono">
+              <Link to="/analysis/root-cause" className="text-xs text-brand-teal hover:underline font-mono font-medium">
                 View RCA Evidence →
               </Link>
               <Link to="/remediation">
@@ -362,31 +355,31 @@ export function DashboardPage() {
           </div>
 
           {/* Quick Actions Panel */}
-          <div className="bg-panel border border-slate-800/80 rounded-xl p-4 shadow-sm space-y-2.5">
-            <h4 className="text-xs font-semibold text-slate-300 uppercase font-mono tracking-wider">
+          <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-card space-y-2.5">
+            <h4 className="text-xs font-semibold text-stone-500 uppercase font-mono tracking-wider">
               Resilience Shortcuts
             </h4>
             <div className="space-y-2">
               <button
                 onClick={() => navigate('/experiments/new?fault=Service+Failure')}
-                className="w-full text-left p-2.5 rounded-lg bg-space-950 hover:bg-slate-800/80 border border-slate-800 text-xs transition-colors flex items-center justify-between group"
+                className="w-full text-left p-2.5 rounded-xl bg-stone-50 hover:bg-orange-50/70 border border-stone-200 hover:border-orange-200 text-xs transition-colors flex items-center justify-between group"
               >
                 <div>
-                  <p className="font-semibold text-slate-200 group-hover:text-white">Inject Payment Failure</p>
-                  <p className="text-[10px] text-slate-500 font-mono">Process SIGTERM simulation</p>
+                  <p className="font-semibold text-stone-800 group-hover:text-brand-primary">Inject Payment Failure</p>
+                  <p className="text-[10px] text-stone-400 font-mono">Process SIGTERM simulation</p>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-brand-cyan" />
+                <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-brand-primary" />
               </button>
 
               <button
                 onClick={() => navigate('/monitoring')}
-                className="w-full text-left p-2.5 rounded-lg bg-space-950 hover:bg-slate-800/80 border border-slate-800 text-xs transition-colors flex items-center justify-between group"
+                className="w-full text-left p-2.5 rounded-xl bg-stone-50 hover:bg-teal-50/70 border border-stone-200 hover:border-teal-200 text-xs transition-colors flex items-center justify-between group"
               >
                 <div>
-                  <p className="font-semibold text-slate-200 group-hover:text-white">View Live Telemetry</p>
-                  <p className="text-[10px] text-slate-500 font-mono">Metrics, QPS & terminal logs</p>
+                  <p className="font-semibold text-stone-800 group-hover:text-brand-teal">View Live Telemetry</p>
+                  <p className="text-[10px] text-stone-400 font-mono">Metrics, QPS & terminal logs</p>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-brand-cyan" />
+                <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-brand-teal" />
               </button>
             </div>
           </div>
