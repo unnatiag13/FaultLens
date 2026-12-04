@@ -10,7 +10,7 @@ router = APIRouter(
 
 @router.get(
     "/status",
-    summary="Report Gemini AI integration status (never exposes the API key)",
+    summary="Report status",
 )
 async def get_ai_status():
     return ai_status()
