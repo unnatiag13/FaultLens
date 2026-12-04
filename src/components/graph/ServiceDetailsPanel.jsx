@@ -8,7 +8,6 @@ import {
   Clock,
   AlertTriangle,
   Flame,
-  FileText,
   ArrowDownRight,
   ArrowUpRight
 } from 'lucide-react';
@@ -184,15 +183,6 @@ export function ServiceDetailsPanel({ service, onClose }) {
           className="w-full"
         >
           Create Experiment on Service
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          icon={FileText}
-          onClick={() => navigate(`/monitoring?service=${service.id || service.label}`)}
-          className="w-full"
-        >
-          View Telemetry & Logs
         </Button>
       </div>
     </div>

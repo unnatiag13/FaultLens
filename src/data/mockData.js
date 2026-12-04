@@ -678,32 +678,6 @@ def process_order_payment(order_id: str, amount: float, user_token: str) -> dict
   }
 };
 
-export const MOCK_METRICS = {
-  timeseries: [
-    { time: '12:00', errorRate: 0.1, responseTime: 38, cpu: 22, memory: 48, requestRate: 1400 },
-    { time: '12:01', errorRate: 0.1, responseTime: 39, cpu: 23, memory: 48, requestRate: 1410 },
-    { time: '12:02', errorRate: 0.2, responseTime: 41, cpu: 25, memory: 49, requestRate: 1420 },
-    { time: '12:03', errorRate: 0.1, responseTime: 40, cpu: 24, memory: 48, requestRate: 1390 },
-    { time: '12:04', errorRate: 1.2, responseTime: 85, cpu: 45, memory: 56, requestRate: 1410 },
-    { time: '12:05', errorRate: 18.6, responseTime: 1480, cpu: 74, memory: 72, requestRate: 1220 }, // Fault injected
-    { time: '12:06', errorRate: 34.8, responseTime: 3200, cpu: 78, memory: 75, requestRate: 980 },  // Peak impact
-    { time: '12:07', errorRate: 22.4, responseTime: 1950, cpu: 65, memory: 69, requestRate: 1100 },
-    { time: '12:08', errorRate: 4.8, responseTime: 220, cpu: 38, memory: 54, requestRate: 1360 },  // Recovery
-    { time: '12:09', errorRate: 0.3, responseTime: 45, cpu: 24, memory: 50, requestRate: 1410 },
-    { time: '12:10', errorRate: 0.1, responseTime: 38, cpu: 22, memory: 49, requestRate: 1420 },
-  ],
-  liveLogs: [
-    { id: 'log-1', timestamp: '12:04:20.104', level: 'INFO', service: 'faultlens-orchestrator', message: 'Target container [cnt_payment_01f] fault experiment initiated. Chaos injector: kill_sigterm.' },
-    { id: 'log-2', timestamp: '12:04:22.418', level: 'ERROR', service: 'payment-service', message: 'Database connection pool timeout while acquiring lease: connection pool closed.' },
-    { id: 'log-3', timestamp: '12:04:23.902', level: 'WARN', service: 'order-service', message: 'POST http://payment-service:8083/v1/charges read timeout after 2500ms. Thread 14 blocked.' },
-    { id: 'log-4', timestamp: '12:04:24.015', level: 'ERROR', service: 'order-service', message: 'Order fulfillment transaction [ord_98921b] failed: Payment dependency unreachable.' },
-    { id: 'log-5', timestamp: '12:04:25.680', level: 'ERROR', service: 'api-gateway', message: 'Upstream HTTP 504 Gateway Timeout returned on endpoint /api/v1/checkout.' },
-    { id: 'log-6', timestamp: '12:04:28.112', level: 'WARN', service: 'order-service', message: 'Thread pool utilization warning: 88/100 active connections in WAIT_IO state.' },
-    { id: 'log-7', timestamp: '12:04:31.450', level: 'ERROR', service: 'api-gateway', message: 'Circuit breaker trip threshold not reached (no policy configured). Dropping client stream.' },
-    { id: 'log-8', timestamp: '12:04:36.782', level: 'INFO', service: 'faultlens-telemetry', message: 'Cascade trajectory mapped: payment-service -> order-service -> api-gateway.' },
-  ]
-};
-
 export const MOCK_COMPOSE_TEMPLATE = `version: '3.8'
 
 services:

@@ -5,11 +5,12 @@ import { DependencyGraph } from '../components/graph/DependencyGraph';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/ui/Loading';
+import { ErrorState } from '../components/ui/ErrorState';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { applicationService } from '../services/applicationService';
 import { experimentService } from '../services/experimentService';
-import { monitoringService } from '../services/monitoringService';
+import { analysisService } from '../services/analysisService';
 import {
   Layers,
   Server,
@@ -22,36 +23,61 @@ import {
 } from 'lucide-react';
 
 export function DashboardPage() {
-  const { selectedApp } = useApp();
+  const { applications, selectedApp } = useApp();
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [graphData, setGraphData] = useState({ nodes: [], edges: [] });
   const [services, setServices] = useState([]);
   const [recentExperiments, setRecentExperiments] = useState([]);
-  const [activeAlerts, setActiveAlerts] = useState([]);
+  const [rootCause, setRootCause] = useState(null);
+  const [rootCauseError, setRootCauseError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
     async function loadDashboardData() {
       setLoading(true);
+      setDashboardError('');
       try {
-        const [deps, srvs, exps, alrts] = await Promise.all([
-          applicationService.getDependencies(selectedApp?.id),
-          applicationService.getServices(selectedApp?.id),
-          experimentService.getExperiments(selectedApp?.id),
-          monitoringService.getActiveAlerts(selectedApp?.id),
+        if (!selectedApp) {
+          setGraphData({ nodes: [], edges: [] });
+          setServices([]);
+          setRecentExperiments([]);
+          setRootCause(null);
+          setRootCauseError('');
+          setDashboardError('');
+          return;
+        }
+
+        const [deps, srvs, exps] = await Promise.all([
+          applicationService.getDependencies(selectedApp.id),
+          applicationService.getServices(selectedApp.id),
+          experimentService.getExperiments(selectedApp.id),
         ]);
 
         if (isMounted) {
           setGraphData(deps);
           setServices(srvs);
           setRecentExperiments(exps);
-          setActiveAlerts(alrts);
+          setRootCause(null);
+          setRootCauseError('');
+        }
+
+        if (exps[0]?.id) {
+          try {
+            const analysis = await analysisService.getRootCauseAnalysis(exps[0].id);
+            if (isMounted) setRootCause(analysis);
+          } catch (err) {
+            console.error('Failed to load dashboard root cause data', err);
+            if (isMounted) setRootCauseError(err.message || 'Root cause analysis is unavailable.');
+          }
         }
       } catch (err) {
         console.error('Failed to load dashboard data', err);
+        if (isMounted) setDashboardError(err.message || 'Failed to load dashboard data.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -61,21 +87,51 @@ export function DashboardPage() {
     return () => {
       isMounted = false;
     };
-  }, [selectedApp?.id]);
+  }, [selectedApp?.id, reloadKey]);
 
   const getGreeting = () => {
     return 'Good morning';
   };
 
-  const healthyCount = services.filter((s) => s.status === 'healthy').length || 5;
-  const degradedCount = services.filter((s) => s.status === 'degraded' || s.status === 'warning').length || 2;
-  const failedCount = services.filter((s) => s.status === 'critical' || s.status === 'failed').length || 1;
-  const totalServices = services.length || 8;
+  const healthyCount = services.filter((s) => s.status === 'healthy').length;
+  const degradedCount = services.filter((s) => s.status === 'degraded' || s.status === 'warning').length;
+  const failedCount = services.filter((s) => s.status === 'critical' || s.status === 'failed').length;
+  const totalServices = services.length;
+  const activeAnomalyCount = degradedCount + failedCount;
+  const completedExperimentCount = recentExperiments.filter(
+    (experiment) => experiment.status?.toLowerCase() === 'completed'
+  ).length;
+  const healthStatus = totalServices === 0
+    ? 'No services discovered'
+    : failedCount > 0
+      ? 'Critical'
+      : degradedCount > 0
+        ? 'Degraded'
+        : 'Healthy';
+  const healthVariant = totalServices === 0
+    ? 'neutral'
+    : failedCount > 0
+      ? 'critical'
+      : degradedCount > 0
+        ? 'warning'
+        : 'healthy';
 
   if (loading) {
     return (
       <div className="py-24">
         <LoadingSpinner message="Aggregating cluster telemetry and dependency graph topology..." size="lg" />
+      </div>
+    );
+  }
+
+  if (dashboardError) {
+    return (
+      <div className="max-w-3xl mx-auto py-12">
+        <ErrorState
+          title="Dashboard data unavailable"
+          message={dashboardError}
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
       </div>
     );
   }
@@ -87,8 +143,8 @@ export function DashboardPage() {
         title={`${getGreeting()}, ${user?.name ? user.name.split(' ')[0] : 'Developer'}`}
         subtitle="FaultLens System Overview — Continuous dependency mapping and resilience evaluation in isolated environments."
         badge={
-          <Badge variant="healthy" size="sm">
-            Operational Sandbox
+          <Badge variant={healthVariant} size="sm">
+            {healthStatus}
           </Badge>
         }
         actions={
@@ -114,10 +170,10 @@ export function DashboardPage() {
           <div>
             <span className="text-xs text-stone-500 font-medium">Applications</span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-mono text-stone-900">3</span>
-              <span className="text-[11px] text-stone-400 font-mono">Isolated</span>
+              <span className="text-2xl font-bold font-mono text-stone-900">{applications.length}</span>
+              <span className="text-[11px] text-stone-400 font-mono">connected</span>
             </div>
-            <p className="text-[10px] text-emerald-600 mt-1 font-mono font-medium">● All Sandboxed</p>
+            <p className="text-[10px] text-stone-500 mt-1 font-mono font-medium">Across all environments</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-brand-primary">
             <Layers className="w-5 h-5" />
@@ -129,10 +185,10 @@ export function DashboardPage() {
           <div>
             <span className="text-xs text-stone-500 font-medium">Services Discovered</span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-mono text-stone-900">18</span>
-              <span className="text-[11px] text-stone-400 font-mono">across clusters</span>
+              <span className="text-2xl font-bold font-mono text-stone-900">{totalServices}</span>
+              <span className="text-[11px] text-stone-400 font-mono">in selected app</span>
             </div>
-            <p className="text-[10px] text-brand-teal mt-1 font-mono font-medium">11 Topological Edges</p>
+            <p className="text-[10px] text-brand-teal mt-1 font-mono font-medium">{graphData.edges.length} Dependencies</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-brand-teal">
             <Server className="w-5 h-5" />
@@ -144,10 +200,10 @@ export function DashboardPage() {
           <div>
             <span className="text-xs text-stone-500 font-medium">Resilience Tests</span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-mono text-stone-900">24</span>
-              <span className="text-[11px] text-stone-400 font-mono">executed</span>
+              <span className="text-2xl font-bold font-mono text-stone-900">{completedExperimentCount}</span>
+              <span className="text-[11px] text-stone-400 font-mono">completed</span>
             </div>
-            <p className="text-[10px] text-rose-600 mt-1 font-mono font-medium">Last: 2 hours ago</p>
+            <p className="text-[10px] text-stone-500 mt-1 font-mono font-medium">{recentExperiments.length} total runs</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-500">
             <Flame className="w-5 h-5" />
@@ -159,10 +215,10 @@ export function DashboardPage() {
           <div>
             <span className="text-xs text-stone-600 font-medium">Active Anomalies</span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold font-mono text-brand-primary">2</span>
-              <span className="text-[11px] text-stone-500 font-mono">impact signals</span>
+              <span className="text-2xl font-bold font-mono text-brand-primary">{activeAnomalyCount}</span>
+              <span className="text-[11px] text-stone-500 font-mono">degraded or failed</span>
             </div>
-            <p className="text-[10px] text-orange-700 mt-1 font-mono font-medium">1 Root Cause Identified</p>
+            <p className="text-[10px] text-orange-700 mt-1 font-mono font-medium">{degradedCount} degraded · {failedCount} failed</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-white/80 border border-orange-200 flex items-center justify-center text-brand-primary shadow-sm">
             <AlertTriangle className="w-5 h-5" />
@@ -176,14 +232,14 @@ export function DashboardPage() {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-stone-900">
-                Application Health: {selectedApp?.name || 'E-Commerce Platform'}
+                Application Health: {selectedApp?.name || 'No application selected'}
               </h3>
-              <Badge variant="warning" size="sm">
-                Operational (Degraded)
+              <Badge variant={healthVariant} size="sm">
+                {healthStatus}
               </Badge>
             </div>
             <p className="text-xs text-stone-500 mt-0.5">
-              Target microservices topology running in {selectedApp?.environment || 'Docker Compose Isolated Sandbox'}
+              Target microservices topology{selectedApp?.environment ? ` running in ${selectedApp.environment}` : ''}
             </p>
           </div>
 
@@ -210,17 +266,17 @@ export function DashboardPage() {
         <div className="w-full h-2.5 rounded-full bg-stone-100 mt-4 overflow-hidden flex">
           <div
             className="h-full bg-emerald-500 transition-all duration-500"
-            style={{ width: `${(healthyCount / totalServices) * 100}%` }}
+            style={{ width: `${totalServices ? (healthyCount / totalServices) * 100 : 0}%` }}
             title={`${healthyCount} Healthy Services`}
           />
           <div
             className="h-full bg-amber-500 transition-all duration-500"
-            style={{ width: `${(degradedCount / totalServices) * 100}%` }}
+            style={{ width: `${totalServices ? (degradedCount / totalServices) * 100 : 0}%` }}
             title={`${degradedCount} Degraded Services`}
           />
           <div
             className="h-full bg-rose-500 transition-all duration-500"
-            style={{ width: `${(failedCount / totalServices) * 100}%` }}
+            style={{ width: `${totalServices ? (failedCount / totalServices) * 100 : 0}%` }}
             title={`${failedCount} Failed Services`}
           />
         </div>
@@ -242,7 +298,7 @@ export function DashboardPage() {
           </div>
 
           <Link
-            to={`/applications/${selectedApp?.id || 'app-ecommerce'}/graph`}
+            to={selectedApp ? `/applications/${selectedApp.id}/graph` : '/applications'}
             className="text-xs font-mono text-brand-teal hover:underline flex items-center gap-1"
           >
             <span>Full Canvas View</span>
@@ -287,7 +343,11 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {recentExperiments.slice(0, 4).map((exp) => (
+                {recentExperiments.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="py-6 text-center text-stone-400">No experiments for this application yet.</td>
+                  </tr>
+                ) : recentExperiments.slice(0, 4).map((exp) => (
                   <tr
                     key={exp.id}
                     onClick={() => navigate(`/experiments/${exp.id}`)}
@@ -330,20 +390,27 @@ export function DashboardPage() {
                 <AlertTriangle className="w-3.5 h-3.5" />
                 Latest Root Cause
               </span>
-              <span className="text-[10px] font-mono text-stone-500 bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200">
-                94% Confidence
-              </span>
+              {rootCause && (
+                <span className="text-[10px] font-mono text-stone-500 bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200">
+                  {rootCause.confidence || `${Math.round(rootCause.confidenceScore)}%`} Confidence
+                </span>
+              )}
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-stone-900">Payment Service Failure</h4>
+              <h4 className="text-sm font-bold text-stone-900">
+                {rootCause?.probableRootCause || (rootCauseError ? 'Root cause analysis unavailable' : 'No root cause analysis yet')}
+              </h4>
               <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                Cascaded to Order Service within 2.3 seconds due to missing circuit breaker fallbacks.
+                {rootCause?.summary || rootCauseError || 'Run an experiment to generate root cause evidence for this application.'}
               </p>
             </div>
 
             <div className="pt-2 flex items-center justify-between">
-              <Link to="/analysis/root-cause" className="text-xs text-brand-teal hover:underline font-mono font-medium">
+              <Link
+                to={rootCause?.experimentId ? `/analysis/root-cause/${rootCause.experimentId}` : '/analysis/root-cause'}
+                className="text-xs text-brand-teal hover:underline font-mono font-medium"
+              >
                 View RCA Evidence →
               </Link>
               <Link to="/remediation">
@@ -372,12 +439,12 @@ export function DashboardPage() {
               </button>
 
               <button
-                onClick={() => navigate('/monitoring')}
+                onClick={() => navigate('/analysis/impact')}
                 className="w-full text-left p-2.5 rounded-xl bg-stone-50 hover:bg-teal-50/70 border border-stone-200 hover:border-teal-200 text-xs transition-colors flex items-center justify-between group"
               >
                 <div>
-                  <p className="font-semibold text-stone-800 group-hover:text-brand-teal">View Live Telemetry</p>
-                  <p className="text-[10px] text-stone-400 font-mono">Metrics, QPS & terminal logs</p>
+                  <p className="font-semibold text-stone-800 group-hover:text-brand-teal">Review Impact Analysis</p>
+                  <p className="text-[10px] text-stone-400 font-mono">Explore experiment effects</p>
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-brand-teal" />
               </button>

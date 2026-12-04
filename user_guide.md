@@ -12,12 +12,11 @@ This guide walks you through every feature of the application step-by-step.
 3. [Connecting an Application (Docker Compose Import)](#3-connecting-an-application-docker-compose-import)
 4. [Interactive Dependency Graph](#4-interactive-dependency-graph)
 5. [Running Fault Injection Experiments](#5-running-fault-injection-experiments)
-6. [Live Monitoring & Observability](#6-live-monitoring--observability)
-7. [Impact Analysis & Blast Radius Assessment](#7-impact-analysis--blast-radius-assessment)
-8. [Automated Root Cause Analysis (RCA)](#8-automated-root-cause-analysis-rca)
-9. [AI-Assisted Code Remediation](#9-ai-assisted-code-remediation)
-10. [History Audit Trail & Platform Settings](#10-history-audit-trail--platform-settings)
-11. [Feature Availability & Simulation Notice](#11-feature-availability--simulation-notice)
+6. [Impact Analysis & Blast Radius Assessment](#6-impact-analysis--blast-radius-assessment)
+7. [Automated Root Cause Analysis (RCA)](#7-automated-root-cause-analysis-rca)
+8. [AI-Assisted Code Remediation](#8-ai-assisted-code-remediation)
+9. [History Audit Trail & Platform Settings](#9-history-audit-trail--platform-settings)
+10. [Feature Availability & Simulation Notice](#10-feature-availability--simulation-notice)
 
 ---
 
@@ -70,20 +69,19 @@ Gives site reliability engineers and developers an instant answer to: *"Is my sy
 - Click **Dashboard** in the left-hand navigation sidebar (or open `http://localhost:5173/dashboard`).
 
 ### Key Information Displayed on the Dashboard
-1. **Dynamic Greeting & System Status**: Displays a greeting based on your local time (Morning/Afternoon/Evening) and confirms that sandbox isolation is active.
+1. **Greeting & System Status**: Displays your name and the selected application's current service-health status.
 2. **Key Metric Summary Cards**:
-   - **Applications**: Total number of registered microservice platforms.
-   - **Services**: Total microservice containers discovered across clusters.
-   - **Topological Edges**: Active communication channels mapped between services.
-   - **Resilience Tests**: Total chaos experiments executed to date.
-   - **Active Anomalies**: Number of currently degraded services or running chaos tests.
-3. **Active Chaos Anomaly Banner**: If an experiment is actively running, a prominent alert banner appears with a direct link to investigate live root causes.
-4. **Service Health Breakdown**: Real-time counter of **Healthy** (green), **Degraded** (amber), and **Critical** (red) services.
-5. **Recent Resilience Tests Table**: A table listing the most recent chaos experiments, showing the target service, fault type, severity, elapsed time, and direct links to view the test report.
+   - **Applications**: Total number of connected applications.
+   - **Services Discovered**: Services and dependency edges for the selected application.
+   - **Resilience Tests**: Completed and total experiments for the selected application.
+   - **Active Anomalies**: Degraded and failed services in the selected application.
+3. **Service Health Breakdown**: Current count and proportion of **Healthy**, **Degraded**, and **Failed** services.
+4. **Recent Resilience Tests Table**: The selected application's most recent experiments with target service, fault type, status, and result.
+5. **Latest Root Cause**: The latest experiment's generated RCA summary and confidence, when available.
 
 ### Quick Actions You Can Take from the Dashboard
-- Click the orange **+ Inject Fault** button in the top right to start a new experiment immediately.
-- Click **Import Compose** to onboard a new microservice application.
+- Click **Connect App** to onboard a new application.
+- Click **New Experiment** to start a controlled fault test.
 - Click on any experiment row in the **Recent Resilience Tests** table to jump directly to its detailed live execution page.
 
 ---
@@ -235,39 +233,7 @@ Choose one of the 5 available options from the **Fault Type** dropdown:
 
 ---
 
-## 6. Live Monitoring & Observability
-
-### What It Does
-Provides telemetry graphs, error rate trends, active incident alerts, and streaming container logs.
-
-### Why It's Useful
-Allows operators to observe telemetry anomalies, error spikes, and log stack traces in one unified pane during an ongoing incident.
-
-### Where to Click
-- Click **Monitoring** in the left sidebar (or open `http://localhost:5173/monitoring`).
-
-### Features on the Monitoring Page
-1. **Target Service Dropdown**: Select `All Services (Cluster Aggregated)` or choose a specific microservice container (e.g., `payment-service`) to isolate its metrics.
-2. **Time Window Selector**: Click buttons for `5m`, `15m`, `30m`, `1h`, `6h`, or `24h` to adjust the reporting window.
-3. **Telemetry Metric Cards**:
-   - **Cluster Error Rate**: Current percentage of failed HTTP requests compared against baseline (0.08%).
-   - **P99 Response Time**: 99th percentile response latency in milliseconds compared against baseline (65ms).
-   - **Aggregate Throughput**: Current request throughput per second (req/s).
-   - **Container CPU Peak**: Maximum container CPU utilization percentage.
-4. **Interactive Telemetry Trend Charts**:
-   - **Error Rate Surge Chart**: Displays an error percentage graph with a red reference threshold line. Hover over any point on the line to see the exact timestamp and percentage.
-   - **Response Time Chart**: Displays average response time in milliseconds over the test window.
-5. **Active Incident Alerts**:
-   - A list of active alerts generated from degraded and failed services. Alerts show the affected service name, severity badge, and error description (e.g., *Order Service Timeout - Warning*).
-6. **Streaming Container Log Viewer**:
-   - Displays real-time stdout and stderr log lines formatted with log level badges (`INFO`, `WARN`, `ERROR`, `CRITICAL`).
-   - Use the **Search Logs** box at the top of the viewer to filter by keywords (e.g., `socket`, `timeout`, or `503`).
-
-> **Feature Status Note**: The telemetry metrics and logs in the current release are dynamically synthesized from service health states and experiment profiles. Connection to external Prometheus and Grafana Loki daemons is part of the future enterprise roadmap.
-
----
-
-## 7. Impact Analysis & Blast Radius Assessment
+## 6. Impact Analysis & Blast Radius Assessment
 
 ### What It Does
 Calculates and quantifies the exact damage caused by an injected fault, tracing the step-by-step propagation path from the broken service all the way to customer checkout traffic.
@@ -300,7 +266,7 @@ Helps answer: *"How many customer transactions failed because this single backen
 
 ---
 
-## 8. Automated Root Cause Analysis (RCA)
+## 7. Automated Root Cause Analysis (RCA)
 
 ### What It Does
 Uses FaultLens's algorithmic correlation engine to automatically diagnose which microservice was the true origin of a failure. It filters out cascading downstream symptoms and scores its conclusion with an explainable confidence rating.
@@ -347,7 +313,7 @@ During a major incident, multiple services turn red and flood logs with errors s
 
 ---
 
-## 9. AI-Assisted Code Remediation
+## 8. AI-Assisted Code Remediation
 
 ### What It Does
 Generates contextual, production-ready code patches (e.g., Circuit Breaker and Exponential Retry decorators) tailored specifically to the failing microservice language and failure category. It also provides an engineering review and sign-off workflow.
@@ -389,7 +355,7 @@ Bridges the gap between identifying a problem and fixing it. Developers can insp
 
 ---
 
-## 10. History Audit Trail & Platform Settings
+## 9. History Audit Trail & Platform Settings
 
 ### What It Does
 Provides an immutable, searchable audit log of every chaos test executed in FaultLens, along with controls for switching active applications.
@@ -415,7 +381,7 @@ Maintains full compliance and visibility across teams, allowing engineers to rev
 
 ---
 
-## 11. Feature Availability & Simulation Notice
+## 10. Feature Availability & Simulation Notice
 
 To ensure complete transparency, the table below summarizes the operational maturity of each feature in FaultLens:
 
@@ -431,7 +397,6 @@ To ensure complete transparency, the table below summarizes the operational matu
 | **AI Resilience Remediation** | **Fully Functional** | Generates contextual code diff patches tailored to service runtime and failure modes; stores review sign-offs in backend storage. |
 | **Physical Docker Container Stopping** | **Hybrid** | Automatically runs physical `docker compose stop/start` on the 3 demo containers in `faultlens-demo-compose.yml`. Operates in simulated chaos mode for custom uploaded topologies. |
 | **User Sign-In & Registration** | **Local Session Simulation** | Validates user input and manages login state in browser `localStorage`. No external identity server required. |
-| **Monitoring Metrics & Live Logs** | **Dynamic Telemetry Simulation** | Metrics and logs are dynamically derived from service health states rather than an external live Prometheus/Loki cluster daemon. |
 | **Automated GitHub Pull Request Creation** | **Planned Roadmap** | Review decisions and sign-offs are saved to backend storage; direct Git branch creation and PR opening is planned for a future release. |
 
 ---
