@@ -5170,6 +5170,34 @@
   },
   "experiments": [
     {
+      "id": "exp-ebd49b0982e5",
+      "name": "Gateway Service Failure Simulation",
+      "applicationId": "app-1a24189db16",
+      "applicationName": "test3",
+      "targetServiceId": "gateway",
+      "targetServiceName": "Gateway",
+      "faultType": "Service Failure",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 60,
+      "status": "Recovered",
+      "result": "Experiment window ended; service recovered and final impact preserved",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T21:59:28.929879+05:30",
+      "description": "Simulate a payment service outage in the staging sandbox to observe checkout failure cascades.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [],
+      "levelMap": {
+        "gateway": 0
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure",
+      "timestampUpdated": "2026-12-04T22:00:58.601876+05:30"
+    },
+    {
       "id": "exp-126c4a8e20d7",
       "name": "Payment Service Failure Simulation",
       "applicationId": "app-1a24189db16",

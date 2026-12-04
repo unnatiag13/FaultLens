@@ -12,7 +12,6 @@ import { applicationService } from '../services/applicationService';
 import {
   Radio,
   StopCircle,
-  Zap,
   HelpCircle,
   Sparkles,
   CheckCircle2,
@@ -193,11 +192,6 @@ export function ExperimentDetailsPage() {
             </Button>
           ) : (
             <div className="flex items-center gap-2">
-              <Link to={experiment?.id ? `/analysis/impact?experimentId=${experiment.id}` : '/analysis/impact'}>
-                <Button variant="secondary" size="sm" icon={Zap}>
-                  Impact Analysis
-                </Button>
-              </Link>
               <Link to={experiment?.id ? `/analysis/root-cause?experimentId=${experiment.id}` : '/analysis/root-cause'}>
                 <Button variant="primary" size="sm" icon={HelpCircle}>
                   Root Cause Analysis
@@ -352,23 +346,18 @@ export function ExperimentDetailsPage() {
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               <span>
                 {isRecovered
-                  ? 'Experiment Recovered — Impact Preserved'
+                  ? 'Experiment Recovered'
                   : experiment?.result === 'Stopped by Operator'
-                  ? 'Experiment Stopped — Impact Preserved'
-                  : 'Experiment Window Ended — Impact Preserved'}
+                  ? 'Experiment Stopped'
+                  : 'Experiment Window Ended'}
               </span>
             </h4>
             <p className="text-xs text-stone-500 mt-0.5">
               {experiment?.result || 'Chaos injection completed and service recovered.'}
-              {' Final blast radius topology is preserved above for inspection and root-cause analysis.'}
+              {' The service graph above shows the experiment result for review.'}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/analysis/impact">
-              <Button variant="secondary" size="sm" icon={Zap}>
-                View Impact Blast Radius
-              </Button>
-            </Link>
             <Link to="/remediation">
               <Button variant="primary" size="sm" icon={Sparkles}>
                 Review AI Remediation →

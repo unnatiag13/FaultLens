@@ -54,7 +54,6 @@ export function ApplicationsPage() {
                 <th className="py-3 px-4 font-semibold">Status</th>
                 <th className="py-3 px-4 font-semibold">Services</th>
                 <th className="py-3 px-4 font-semibold">Last Experiment</th>
-                <th className="py-3 px-4 font-semibold">Last Updated</th>
                 <th className="py-3 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
@@ -100,10 +99,6 @@ export function ApplicationsPage() {
                     ) : (
                       <span className="text-stone-400 italic">None yet</span>
                     )}
-                  </td>
-
-                  <td className="py-4 px-4 text-stone-500 text-[11px]">
-                    {app.lastUpdated}
                   </td>
 
                   <td className="py-4 px-4 text-right">

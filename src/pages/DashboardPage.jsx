@@ -439,12 +439,12 @@ export function DashboardPage() {
               </button>
 
               <button
-                onClick={() => navigate('/analysis/impact')}
+                onClick={() => navigate('/analysis/root-cause')}
                 className="w-full text-left p-2.5 rounded-xl bg-stone-50 hover:bg-teal-50/70 border border-stone-200 hover:border-teal-200 text-xs transition-colors flex items-center justify-between group"
               >
                 <div>
-                  <p className="font-semibold text-stone-800 group-hover:text-brand-teal">Review Impact Analysis</p>
-                  <p className="text-[10px] text-stone-400 font-mono">Explore experiment effects</p>
+                  <p className="font-semibold text-stone-800 group-hover:text-brand-teal">Review Root Cause</p>
+                  <p className="text-[10px] text-stone-400 font-mono">Trace a recorded experiment</p>
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-brand-teal" />
               </button>

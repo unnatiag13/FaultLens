@@ -41,10 +41,10 @@ export function Topbar({ setMobileOpen }) {
     },
     {
       id: 'n3',
-      title: 'Root Cause Confidence Calculated',
-      desc: '94% correlation with payment-service process crash.',
+      title: 'Experiment trace available',
+      desc: 'Review the selected experiment and its dependency path.',
       type: 'info',
-      time: '4m ago',
+      time: 'Recent',
     },
   ];
 
@@ -181,7 +181,7 @@ export function Topbar({ setMobileOpen }) {
                       key={n.id}
                       onClick={() => {
                         setNotifDropdownOpen(false);
-                        navigate('/analysis/impact');
+                        navigate('/analysis/root-cause');
                       }}
                       className="p-2 rounded-xl hover:bg-stone-50 cursor-pointer transition-colors text-xs"
                     >

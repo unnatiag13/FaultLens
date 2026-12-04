@@ -22,7 +22,6 @@ import { DependencyGraphPage } from './pages/DependencyGraphPage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
 import { CreateExperimentPage } from './pages/CreateExperimentPage';
 import { ExperimentDetailsPage } from './pages/ExperimentDetailsPage';
-import { ImpactAnalysisPage } from './pages/ImpactAnalysisPage';
 import { RootCausePage } from './pages/RootCausePage';
 import { RemediationPage } from './pages/RemediationPage';
 import { HistoryPage } from './pages/HistoryPage';
@@ -54,7 +53,6 @@ export default function App() {
                 <Route path="/experiments/new" element={<CreateExperimentPage />} />
                 <Route path="/experiments/:id" element={<ExperimentDetailsPage />} />
 
-                <Route path="/analysis/impact" element={<ImpactAnalysisPage />} />
                 <Route path="/analysis/root-cause" element={<RootCausePage />} />
                 <Route path="/analysis/root-cause/:experimentId" element={<RootCausePage />} />
                 <Route path="/remediation" element={<RemediationPage />} />

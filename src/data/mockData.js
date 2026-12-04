@@ -575,54 +575,6 @@ export const MOCK_INCIDENT_TIMELINE = [
   }
 ];
 
-export const MOCK_ROOT_CAUSE = {
-  experimentId: 'exp-101',
-  probableRootCause: 'Payment Service Failure',
-  targetService: 'payment-service',
-  confidence: '94%',
-  severity: 'High',
-  summary: 'Fault cascade initiated by simulated crash in payment-service container. Unhandled socket timeouts in the upstream order-service propagated to the API Gateway ingress.',
-  whyExplanation: 'FaultLens evaluated topological dependency distance, exact event timestamps, and telemetry signatures. The initial failure occurred at T+5s directly on payment-service. Downstream services (product-catalog, auth-service) remained completely healthy, isolating the blast radius strictly along the order-service dependency path. The temporal correlation coefficient across latency surge and error logs is 0.982.',
-  evidence: [
-    {
-      id: 'ev-1',
-      title: 'Fault injection event confirmed',
-      description: 'Controlled SIGKILL injected into container cnt_payment_01f at 12:04:20.',
-      status: 'verified',
-    },
-    {
-      id: 'ev-2',
-      title: 'Direct dependency relationship confirmed',
-      description: 'Dependency graph validates synchronous dependency Order Service → Payment Service.',
-      status: 'verified',
-    },
-    {
-      id: 'ev-3',
-      title: 'Upstream error spike detected',
-      description: 'Order Service error rate surged from 0.05% to 18.6% within 2.1 seconds of fault.',
-      status: 'verified',
-    },
-    {
-      id: 'ev-4',
-      title: 'Downstream non-dependent services unaffected',
-      description: 'Catalog and Auth services maintained 100% availability, ruling out cluster-wide infrastructure failures.',
-      status: 'verified',
-    },
-    {
-      id: 'ev-5',
-      title: 'Temporal correlation signature',
-      description: 'Error propagation timeline matches synchronous HTTP socket timeout threshold (2500ms).',
-      status: 'verified',
-    },
-    {
-      id: 'ev-6',
-      title: 'Service health state transition',
-      description: 'Payment Service container health transition recorded from 200 OK to Connection Refused.',
-      status: 'verified',
-    }
-  ]
-};
-
 export const MOCK_REMEDIATION = {
   experimentId: 'exp-101',
   rootCause: 'Payment Service Failure',

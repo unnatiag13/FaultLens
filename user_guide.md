@@ -12,11 +12,10 @@ This guide walks you through every feature of the application step-by-step.
 3. [Connecting an Application (Docker Compose Import)](#3-connecting-an-application-docker-compose-import)
 4. [Interactive Dependency Graph](#4-interactive-dependency-graph)
 5. [Running Fault Injection Experiments](#5-running-fault-injection-experiments)
-6. [Impact Analysis & Blast Radius Assessment](#6-impact-analysis--blast-radius-assessment)
-7. [Automated Root Cause Analysis (RCA)](#7-automated-root-cause-analysis-rca)
-8. [AI-Assisted Code Remediation](#8-ai-assisted-code-remediation)
-9. [History Audit Trail & Platform Settings](#9-history-audit-trail--platform-settings)
-10. [Feature Availability & Simulation Notice](#10-feature-availability--simulation-notice)
+6. [Root Cause Analysis (RCA)](#6-root-cause-analysis-rca)
+7. [AI-Assisted Code Remediation](#7-ai-assisted-code-remediation)
+8. [History Audit Trail & Platform Settings](#8-history-audit-trail--platform-settings)
+9. [Feature Availability & Simulation Notice](#9-feature-availability--simulation-notice)
 
 ---
 
@@ -155,7 +154,7 @@ Microservice dependencies are often complex and hidden. When one service fails, 
 ### Using Filters and Search
 - **Search Box**: Type a service name (e.g., `payment` or `order`) in the top filter bar. Matching services will be highlighted.
 - **Health Filter Buttons**: Click **Healthy**, **Degraded**, or **Failed** to filter nodes on the canvas by their operational condition. Click **All** to clear.
-- **Baseline vs. Active Chaos Toggle**: Click the **Active Chaos / Baseline** toggle button in the top right to switch between the clean steady-state topology and the failure blast radius view.
+- **Baseline vs. Active Chaos Toggle**: Click the **Active Chaos / Baseline** toggle button in the top right to switch between the steady-state topology and the experiment's affected service path.
 
 ### Inspecting a Microservice (Details Drawer)
 1. Click directly on any service node (e.g., `payment-service` or `order-service`).
@@ -228,92 +227,34 @@ Choose one of the 5 available options from the **Fault Type** dropdown:
    - At **T+2s**, Tier 2 caller services degrade to amber, while non-dependent services stay completely green.
 3. **Live Signal Timeline**: A streaming chronological event log records timestamps, health probe timeouts, and socket read errors as they cascade across microservices.
 4. **Stop Experiment Button**: You can click the red **Stop Experiment** button in the top right at any time to immediately abort the chaos test and restore the target container.
-5. **Post-Test Impact Preservation**: When the countdown reaches 0 or you stop the test, the container is recovered, but the visual blast radius **remains preserved** on the canvas so you can review what happened without losing context.
-6. **Next Steps Banner**: Buttons appear directing you to **Impact Analysis** and **Root Cause Analysis**.
+5. **Post-Test Graph**: When the test ends, the graph shows the affected service path for review.
+6. **Next Steps**: Open the experiment's Root Cause Analysis or remediation suggestion.
 
 ---
 
-## 6. Impact Analysis & Blast Radius Assessment
+## 6. Root Cause Analysis (RCA)
 
 ### What It Does
-Calculates and quantifies the exact damage caused by an injected fault, tracing the step-by-step propagation path from the broken service all the way to customer checkout traffic.
+Uses the selected experiment and the application's dependency graph to identify the injected fault source and list dependent services.
 
 ### Why It's Useful
-Helps answer: *"How many customer transactions failed because this single backend container broke, and what percentage of our overall cluster was degraded?"*
+It gives you a clear trace from the selected fault target to services connected to it.
 
 ### Where to Click
-- Click **Analysis** in the left sidebar and choose **Impact Analysis** (or click the **Impact Analysis** button on any Experiment Details page).
+- Choose **Root Cause** in the left navigation or open `http://localhost:5173/analysis/root-cause`.
 
 ### Steps to Use It
-1. **Select an Experiment**:
-   - Use the **Select Experiment** dropdown at the top of the page to choose any past or active experiment.
-2. **Review the Summary Banner**:
-   - Displays the target service name, injected fault type, severity, and injection timestamp.
-3. **Inspect the Visual Propagation Flow**:
-   - A 4-step directional diagram illustrates how the fault cascaded:
-     - **Step 1 (Origin / Injected Fault)**: The primary failure point (e.g., `Payment Service - 100% Unreachable`).
-     - **Step 2 (Direct Consumer)**: Direct callers suffering worker thread saturation (e.g., `Order Service - 18.6% 503 errors`).
-     - **Step 3 (Edge Ingress)**: Reverse proxies hitting timeout caps (e.g., `API Gateway - 12.4% 504 Gateway Timeouts`).
-     - **Step 4 (Simulated User Traffic)**: The end-user impact (e.g., `348 checkout attempts failed`).
-4. **Review Before vs. During SLA Metrics**:
-   - A comparative metrics table quantifies the difference between normal baseline operation and the chaos window:
-     - **Error Rate**: Baseline `0.08%` vs. Chaos `34.8%` (**+34.72% delta**).
-     - **Response Time**: Baseline `42ms` vs. Chaos `1,480ms` (**+1,438ms delta**).
-     - **Request Failures**: Baseline `0` vs. Chaos `348 failed requests`.
-     - **Throughput**: Baseline `1,420 req/s` vs. Chaos `980 req/s` (**–31% drop**).
-5. **Review Affected vs. Healthy Services Table**:
-   - Shows every individual microservice in your application, its status tier (`Critical`, `Degraded`, or `Healthy`), and a plain-English explanation of why it was impacted or how it remained isolated.
+1. Select an experiment from the dropdown.
+2. Review the target service and fault type recorded for that experiment.
+3. Check the dependency graph, downstream services, and services outside the traced path.
+4. Read the explanation and evidence, which are based on the experiment record and configured application graph.
+5. Open **AI Remediation** to review the suggested patch.
+
+> **Scope note**: This trace uses experiment and graph data. It does not currently analyze live logs or telemetry.
 
 ---
 
-## 7. Automated Root Cause Analysis (RCA)
-
-### What It Does
-Uses FaultLens's algorithmic correlation engine to automatically diagnose which microservice was the true origin of a failure. It filters out cascading downstream symptoms and scores its conclusion with an explainable confidence rating.
-
-### Why It's Useful
-During a major incident, multiple services turn red and flood logs with errors simultaneously. RCA saves hours of manual debugging by immediately identifying the true root cause.
-
-### Where to Click
-- Click **Analysis** in the left sidebar and choose **Root Cause Analysis** (or open `http://localhost:5173/analysis/root-cause`).
-
-### Steps to Use It
-1. **Choose an Experiment to Analyze**:
-   - Use the **Select Experiment to Analyze** dropdown in the top bar to inspect any completed or active test.
-2. **Review the Probable Root Cause Card**:
-   - Displays the identified root cause container (e.g., `payment-service` or `postgres-db`).
-   - Displays the **Explainable Confidence Score** (e.g., `94% Statistically High`).
-3. **Inspect the Confidence Score Breakdown**:
-   - Click the orange **Inspect Score Breakdown** button to open the diagnostic drawer.
-   - FaultLens explains the exact mathematical weights behind its diagnosis:
-     - **Fault Injection Verification (Max 25 pts)**: Confirmed controlled injection records.
-     - **Topological Path Coherence (Max 25 pts)**: Verifies that callers belong to documented dependency paths.
-     - **Temporal Sequencing Precedence (Max 20 pts)**: Confirms the root cause event (T+00s) occurred before caller degradation (T+01s+).
-     - **Failure Mode & Telemetry Signature Alignment (Max 15 pts)**: Corroborates process signals against telemetry data.
-     - **Control Group Isolation (Max 15 pts)**: Confirms that non-dependent peer services stayed healthy, proving the issue was not an infrastructure-wide crash.
-4. **Read the Executive Summary & Diagnostic Explanation**:
-   - Plain-English paragraphs explain:
-     - Exactly what initiated the cascade.
-     - Why downstream callers were affected.
-     - The measured propagation lag (e.g., `2.1 seconds`).
-5. **Verify the 6-Point Evidence Checklist**:
-   - A checklist of verified evidence items confirms:
-     1. Controlled fault injection confirmed.
-     2. Topological dependency relationship verified.
-     3. Temporal propagation sequence confirmed.
-     4. Control group isolation confirmed.
-     5. Telemetry and protocol signature match confirmed.
-     6. Service health state transition verified.
-6. **Review Downstream Symptoms vs. Control Group**:
-   - A dedicated table separates the **Downstream Symptoms** (services that broke because of the target) from the **Unaffected Control Group** (services that stayed 100% operational).
-7. **Review Actionable Recommendations**:
-   - Displays prioritized engineering recommendations (P1 Critical, P2 High) detailing specific patterns to implement (e.g., circuit breaker trip thresholds or non-blocking async calls).
-8. **Proceed to Fix the Issue**:
-   - Click the orange **Review AI Remediation Patch →** button at the bottom of the page.
-
----
-
-## 8. AI-Assisted Code Remediation
+## 7. AI-Assisted Code Remediation
 
 ### What It Does
 Generates contextual, production-ready code patches (e.g., Circuit Breaker and Exponential Retry decorators) tailored specifically to the failing microservice language and failure category. It also provides an engineering review and sign-off workflow.
@@ -355,7 +296,7 @@ Bridges the gap between identifying a problem and fixing it. Developers can insp
 
 ---
 
-## 9. History Audit Trail & Platform Settings
+## 8. History Audit Trail & Platform Settings
 
 ### What It Does
 Provides an immutable, searchable audit log of every chaos test executed in FaultLens, along with controls for switching active applications.
@@ -381,7 +322,7 @@ Maintains full compliance and visibility across teams, allowing engineers to rev
 
 ---
 
-## 10. Feature Availability & Simulation Notice
+## 9. Feature Availability & Simulation Notice
 
 To ensure complete transparency, the table below summarizes the operational maturity of each feature in FaultLens:
 
@@ -389,11 +330,10 @@ To ensure complete transparency, the table below summarizes the operational matu
 | :--- | :---: | :--- |
 | **Docker Compose Parsing** | **Fully Functional** | Real backend engine (`compose_parser.py`) parses uploaded YAML, infers service types, detects ports, and connects dependencies. |
 | **Dependency Graph Visualization** | **Fully Functional** | Real dynamic topology rendered via `@xyflow/react` with full zoom, pan, node search, and status filtering. |
-| **Graph Blast Radius Traversal** | **Fully Functional** | Real Breadth-First Search (BFS) engine traverses dependency edges in strict caller direction; preserves blast radius upon recovery. |
+| **Graph Service Tracing** | **Fully Functional** | Breadth-first traversal follows dependency edges to identify services connected to the selected fault target. |
 | **Experiment Creation & Lifecycle** | **Fully Functional** | Backend REST endpoints create and persist experiment records; live countdown clocks synchronize with backend state. |
 | **Custom Fault Injection** | **Fully Functional** | Fully validated custom parameter engine with range checks, category mapping, and duplicate active test protection. |
 | **Automated Root Cause Analysis (RCA)** | **Fully Functional** | Dynamic algorithmic engine calculates origin service, mathematical confidence scores (5 weights), and separates symptoms from control group. |
-| **Blast Radius Impact Analysis** | **Fully Functional** | Dynamic engine calculates before vs. during SLA metric deltas and directional propagation chains. |
 | **AI Resilience Remediation** | **Fully Functional** | Generates contextual code diff patches tailored to service runtime and failure modes; stores review sign-offs in backend storage. |
 | **Physical Docker Container Stopping** | **Hybrid** | Automatically runs physical `docker compose stop/start` on the 3 demo containers in `faultlens-demo-compose.yml`. Operates in simulated chaos mode for custom uploaded topologies. |
 | **User Sign-In & Registration** | **Local Session Simulation** | Validates user input and manages login state in browser `localStorage`. No external identity server required. |

@@ -13,9 +13,7 @@ import { analysisService } from '../services/analysisService';
 import { experimentService } from '../services/experimentService';
 import {
   Sparkles,
-  Zap,
   CheckCircle2,
-  ShieldAlert,
   ArrowRight,
   Radio,
   SlidersHorizontal
@@ -27,7 +25,6 @@ export function RootCausePage() {
   const [error, setError] = useState(null);
   const [experiments, setExperiments] = useState([]);
   const [selectedExpId, setSelectedExpId] = useState('');
-  const [showConfidenceDetails, setShowConfidenceDetails] = useState(false);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const params = useParams();
@@ -92,7 +89,7 @@ export function RootCausePage() {
   if (loading) {
     return (
       <div className="py-24">
-        <LoadingSpinner message="Correlating topological edges, log timestamps, and telemetry signatures..." size="lg" />
+        <LoadingSpinner message="Tracing the selected experiment through the application graph..." size="lg" />
       </div>
     );
   }
@@ -122,25 +119,17 @@ export function RootCausePage() {
     );
   }
 
-  const confidencePct = data?.confidence || `${Math.round(data?.confidenceScore || 94)}%`;
-  const confidenceLevel = data?.confidenceLevel || 'Statistically High';
-  const breakdown = data?.confidenceBreakdown;
-
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <PageHeader
         title="Root Cause Analysis"
-        subtitle="Automated correlation engine synthesizing topological dependencies, fault injection events, telemetry metrics, and distributed container logs."
+        subtitle="Trace the selected experiment's injected fault through the application's dependency graph."
         breadcrumbs={[
           { label: 'Platform', to: '/dashboard' },
           { label: 'Analysis' },
           { label: 'Root Cause' }
         ]}
-        badge={
-          <Badge variant="ai" size="sm">
-            Probable Root Cause • {confidencePct} Confidence
-          </Badge>
-        }
+        badge={<Badge variant="info" size="sm">Experiment graph trace</Badge>}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {experiments.length > 0 && (
@@ -161,11 +150,6 @@ export function RootCausePage() {
               </div>
             )}
 
-            <Link to={selectedExpId ? `/analysis/impact?experimentId=${selectedExpId}` : '/analysis/impact'}>
-              <Button variant="secondary" size="sm" icon={Zap}>
-                Impact Blast Radius
-              </Button>
-            </Link>
             <Link to={selectedExpId || data?.experimentId ? `/remediation?experimentId=${selectedExpId || data?.experimentId}` : '/remediation'}>
               <Button variant="primary" size="sm" icon={Sparkles}>
                 AI Remediation
@@ -175,16 +159,16 @@ export function RootCausePage() {
         }
       />
 
-      {/* MAIN RESULT CARD: PROBABLE ROOT CAUSE */}
+      {/* MAIN RESULT CARD: EXPERIMENT FAULT SOURCE */}
       <div className="bg-white border-2 border-rose-300 rounded-3xl p-6 shadow-elevated relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
           <div>
             <div className="flex items-center gap-2 text-rose-600 font-mono text-xs uppercase tracking-wider font-semibold">
               <Radio className="w-4 h-4 animate-pulse" />
-              <span>PROBABLE ROOT CAUSE</span>
+              <span>INJECTED FAULT SOURCE</span>
             </div>
             <h2 className="text-2xl font-extrabold text-stone-900 mt-1">
-              {data?.probableRootCause}
+              {data?.targetServiceName || data?.targetService}
             </h2>
             <p className="text-xs text-stone-500 mt-0.5 font-mono">
               Target Service: <span className="text-rose-600 font-semibold">{data?.targetServiceName || data?.targetService}</span>
@@ -195,94 +179,19 @@ export function RootCausePage() {
               <span> • Fault: <span className="text-amber-600 font-semibold">{data?.faultType}</span></span>
             </p>
           </div>
-
-          <div
-            onClick={() => setShowConfidenceDetails(!showConfidenceDetails)}
-            className="text-right bg-stone-50 p-3.5 rounded-2xl border border-stone-200 shrink-0 cursor-pointer hover:border-brand-teal transition-colors group"
-            title="Click to toggle explainable confidence breakdown"
-          >
-            <span className="text-[10px] font-mono uppercase text-stone-400 block group-hover:text-brand-teal">Analysis Confidence</span>
-            <span className="text-2xl font-black font-mono text-brand-teal">{confidencePct}</span>
-            <span className="text-[10px] font-mono text-emerald-600 block">{confidenceLevel}</span>
-          </div>
         </div>
 
         <p className="text-sm text-stone-700 mt-4 leading-relaxed">
           {data?.summary}
         </p>
-
-        {/* Explainable Confidence Breakdown Panel */}
-        {breakdown && showConfidenceDetails && (
-          <div className="mt-4 p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-mono space-y-2.5 animate-fade-in">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-2">
-              <span className="text-brand-teal font-semibold uppercase text-[11px] flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-teal" />
-                Explainable Scoring Breakdown
-              </span>
-              <span className="text-stone-500 text-[10px]">Total Score: {breakdown.totalScore} / 100</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px]">
-              <div className="p-2.5 rounded-xl bg-white border border-stone-200">
-                <div className="flex justify-between text-stone-700 font-semibold">
-                  <span>1. Fault Injection Confirmed</span>
-                  <span className="text-emerald-600">{breakdown.faultInjectionConfirmed?.score}/{breakdown.faultInjectionConfirmed?.maxScore} pts</span>
-                </div>
-                <p className="text-[10px] text-stone-500 mt-0.5">{breakdown.faultInjectionConfirmed?.description}</p>
-              </div>
-              <div className="p-2.5 rounded-xl bg-white border border-stone-200">
-                <div className="flex justify-between text-stone-700 font-semibold">
-                  <span>2. Topological Path Coherence</span>
-                  <span className="text-emerald-600">{breakdown.topologicalCoherence?.score}/{breakdown.topologicalCoherence?.maxScore} pts</span>
-                </div>
-                <p className="text-[10px] text-stone-500 mt-0.5">{breakdown.topologicalCoherence?.description}</p>
-              </div>
-              <div className="p-2.5 rounded-xl bg-white border border-stone-200">
-                <div className="flex justify-between text-stone-700 font-semibold">
-                  <span>3. Temporal Precedence</span>
-                  <span className="text-emerald-600">{breakdown.temporalPrecedence?.score}/{breakdown.temporalPrecedence?.maxScore} pts</span>
-                </div>
-                <p className="text-[10px] text-stone-500 mt-0.5">{breakdown.temporalPrecedence?.description}</p>
-              </div>
-              <div className="p-2.5 rounded-xl bg-white border border-stone-200">
-                <div className="flex justify-between text-stone-700 font-semibold">
-                  <span>4. Telemetry Signature Alignment</span>
-                  <span className="text-emerald-600">{breakdown.telemetrySignatureMatch?.score}/{breakdown.telemetrySignatureMatch?.maxScore} pts</span>
-                </div>
-                <p className="text-[10px] text-stone-500 mt-0.5">{breakdown.telemetrySignatureMatch?.description}</p>
-              </div>
-              <div className="p-2.5 rounded-xl bg-white border border-stone-200 sm:col-span-2">
-                <div className="flex justify-between text-stone-700 font-semibold">
-                  <span>5. Control Group Non-Dependent Resilience</span>
-                  <span className="text-emerald-600">{breakdown.controlGroupIsolation?.score}/{breakdown.controlGroupIsolation?.maxScore} pts</span>
-                </div>
-                <p className="text-[10px] text-stone-500 mt-0.5">{breakdown.controlGroupIsolation?.description}</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between text-xs text-stone-500 font-mono">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>
-              FaultLens designates this as a <strong className="text-stone-800">Probable Root Cause</strong> based on temporal and topological correlation.
-            </span>
-          </div>
-          <button
-            onClick={() => setShowConfidenceDetails(!showConfidenceDetails)}
-            className="text-[11px] text-brand-teal hover:underline shrink-0 ml-2 font-medium"
-          >
-            {showConfidenceDetails ? 'Hide Score Breakdown' : 'Explain Confidence Score →'}
-          </button>
-        </div>
       </div>
 
-      {/* WHY THIS IS CONSIDERED THE PROBABLE ROOT CAUSE */}
+      {/* WHY THIS SERVICE IS SHOWN AS THE FAULT SOURCE */}
       <Card>
         <CardHeader>
-          <CardTitle>Why this is considered the probable root cause</CardTitle>
+          <CardTitle>How this trace was produced</CardTitle>
           <CardDescription>
-            Multi-signal triangulation based on dependency graphs, fault events, metrics, logs, and temporal correlation
+            This explanation uses the selected experiment and the application's dependency graph.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -290,39 +199,21 @@ export function RootCausePage() {
             {data?.whyExplanation}
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs font-mono">
-            <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
-              <span className="text-stone-400 block text-[10px]">Topological Distance</span>
-              <span className="text-stone-900 font-bold">{data?.topologicalDistance || '1 Hop'}</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
-              <span className="text-stone-400 block text-[10px]">Failure Latency Lag</span>
-              <span className="text-brand-teal font-bold">{data?.latencyLag || '2.1 seconds'}</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
-              <span className="text-stone-400 block text-[10px]">Temporal Correlation</span>
-              <span className="text-emerald-600 font-bold">{data?.temporalCorrelation || '0.984 r-score'}</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
-              <span className="text-stone-400 block text-[10px]">Blast Radius Confinement</span>
-              <span className="text-amber-600 font-bold">{data?.blastRadiusConfinement || 'Isolated Path'}</span>
-            </div>
-          </div>
         </CardContent>
       </Card>
 
-      {/* ROOT CAUSE VS DOWNSTREAM SYMPTOMS DIFFERENTIATION */}
+      {/* SERVICES CONNECTED TO THE SELECTED TARGET */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-4">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle>Downstream Symptoms ({data?.downstreamSymptoms?.length || 0})</CardTitle>
-                  <CardDescription>Dependent callers degraded as a consequence of the root cause</CardDescription>
+                  <CardTitle>Dependent services ({data?.downstreamSymptoms?.length || 0})</CardTitle>
+                  <CardDescription>Services that depend on the selected fault target</CardDescription>
                 </div>
                 <Badge variant="warning" size="sm">
-                  Secondary Impact
+                  In dependency path
                 </Badge>
               </div>
             </CardHeader>
@@ -369,18 +260,18 @@ export function RootCausePage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle>Control Group ({data?.unaffectedServices?.length || 0})</CardTitle>
-                  <CardDescription>Independent services maintaining 100% health</CardDescription>
+                  <CardTitle>Other services ({data?.unaffectedServices?.length || 0})</CardTitle>
+                  <CardDescription>Services outside the traced dependency path</CardDescription>
                 </div>
-                <Badge variant="healthy" size="sm">
-                  Intact
+                <Badge variant="info" size="sm">
+                  Outside path
                 </Badge>
               </div>
             </CardHeader>
             <CardContent>
               {data?.unaffectedServices?.length === 0 ? (
                 <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-500 font-mono text-center">
-                  All services in this application are in the direct blast radius of the target service.
+                  All services in this application are connected to the selected fault through the dependency graph.
                 </div>
               ) : (
                 <div className="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
@@ -390,29 +281,29 @@ export function RootCausePage() {
                       className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between text-xs font-mono"
                     >
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                         <span className="text-stone-700 font-medium">{u.name}</span>
                       </div>
-                      <span className="text-[10px] text-emerald-600 font-semibold">0.0% Errors</span>
+                      <span className="text-[10px] text-stone-500 font-semibold">{u.status}</span>
                     </div>
                   ))}
                 </div>
               )}
               <p className="text-[10px] text-stone-400 font-mono mt-3 leading-relaxed">
-                Healthy control group services eliminate broad host-level or network interface failure hypotheses.
+                These services are not on the dependency path identified for this experiment.
               </p>
             </CardContent>
           </Card>
         </div>
       </div>
 
-      {/* TWO COLUMNS: VALIDATED EVIDENCE LIST & INCIDENT TIMELINE */}
+      {/* EXPERIMENT EVIDENCE AND TIMELINE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Validated Evidence Checklist ({data?.evidence?.length || 0})</CardTitle>
-              <CardDescription>Ground-truth telemetry matching root-cause signature</CardDescription>
+              <CardTitle>Experiment and graph details ({data?.evidence?.length || 0})</CardTitle>
+              <CardDescription>Details from the experiment record and application graph</CardDescription>
             </CardHeader>
             <CardContent>
               <EvidenceList evidence={data?.evidence} />
@@ -423,8 +314,8 @@ export function RootCausePage() {
         <div className="lg:col-span-6 space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Incident Sequence Timeline</CardTitle>
-              <CardDescription>Exact timestamps of fault propagation milestones</CardDescription>
+              <CardTitle>Experiment timeline</CardTitle>
+              <CardDescription>Events associated with this experiment</CardDescription>
             </CardHeader>
             <CardContent>
               <IncidentTimeline timeline={data?.timeline} />
@@ -440,10 +331,10 @@ export function RootCausePage() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Actionable Resilience Recommendations</CardTitle>
-                <CardDescription>Targeted architectural mitigations to eliminate single points of failure</CardDescription>
+                <CardDescription>Rule-based suggestions for improving resilience</CardDescription>
               </div>
-              <Badge variant="ai" size="sm">
-                Generated Findings
+              <Badge variant="info" size="sm">
+                Suggestions
               </Badge>
             </div>
           </CardHeader>
