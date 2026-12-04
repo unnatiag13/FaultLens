@@ -616,17 +616,8 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
             )
         )
 
-    # 10. Metrics & Topological Distance Calculations
-    max_level = max([s.level for s in sorted_affected], default=0)
-    topological_distance = "Direct Target Only" if max_level == 0 else f"{max_level} Hop{'s' if max_level != 1 else ''}"
-    latency_lag = "2.1 seconds" if max_level >= 1 else "0.0 seconds"
-    temporal_correlation = "0.984 r-score" if max_level >= 1 else "1.000 r-score"
-
+    # 10. Calculate graph-based confidence score
     total_services_count = len(services) if services else max(1, len(affected_ids) + 1)
-    blast_count = len(affected_ids) + 1
-    blast_pct = int(round((blast_count / max(1, total_services_count)) * 100))
-    blast_radius_confinement = f"{blast_count} of {total_services_count} services ({blast_pct}%)"
-
     # 11. Calculate Explainable Confidence Score
     conf_score, conf_str, conf_level, conf_breakdown = calculate_explainable_confidence(
         fault_confirmed=True,
@@ -645,63 +636,60 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
     evidence: List[EvidenceItem] = [
         EvidenceItem(
             id="ev-1",
-            title="Controlled fault injection confirmed",
+            title="Experiment record",
             description=(
-                f"Synthetic {display_fault_name} ({severity} severity) injected into target service '{target_name}' "
-                f"(Container: {container_id}, Port: {port}) at {timestamp}."
+                f"The selected experiment records a {display_fault_name} ({severity} severity) targeting "
+                f"'{target_name}' at {timestamp}."
             ),
             status="verified",
-            category="Chaos Orchestration",
+            category="Experiment",
         ),
         EvidenceItem(
             id="ev-2",
-            title="Topological dependency relationship verified",
+            title="Target service in application graph",
             description=(
-                f"Dependency graph DAG confirms {', '.join(caller_names[:3]) or 'caller services'} "
-                f"have direct synchronous dependency edge(s) terminating at {target_name}."
+                f"{target_name} is {'present' if target_in_graph else 'not present'} in the application's service list."
+            ),
+            status="verified",
+            category="Application Graph",
+        ),
+        EvidenceItem(
+            id="ev-3",
+            title="Dependent services found",
+            description=(
+                f"Dependency traversal found {', '.join(caller_names[:3]) or 'no dependent services'} "
+                f"downstream of {target_name}."
             ),
             status="verified",
             category="Dependency Graph",
         ),
         EvidenceItem(
-            id="ev-3",
-            title="Temporal propagation sequence confirmed",
-            description=(
-                f"Failure sequence originated strictly on {target_name} at T+00s. Downstream degradation on callers "
-                f"lagged by {latency_lag}, conforming to topological depth."
-            ),
-            status="verified",
-            category="Temporal Sequencing",
-        ),
-        EvidenceItem(
             id="ev-4",
-            title="Control group isolation (Non-dependents intact)",
+            title="Other services outside the dependency path",
             description=(
-                f"{len(unaffected_services)} non-dependent service(s) ({', '.join([u.name for u in unaffected_services[:3]]) or 'cluster peers'}) "
-                f"maintained 100% availability, ruling out broad node or host infrastructure failure."
+                f"{len(unaffected_services)} service(s) are outside the traced dependency path: "
+                f"{', '.join([u.name for u in unaffected_services[:3]]) or 'none'}."
             ),
             status="verified",
-            category="Control Group",
+            category="Dependency Graph",
         ),
         EvidenceItem(
             id="ev-5",
-            title="Telemetry and protocol signature match",
+            title="Target service details",
             description=(
-                f"Observed error and latency surge matches characteristic {display_fault_name} signature on {protocol} "
-                f"under synchronous socket wait conditions."
+                f"The application record lists {target_name} as a {svc_type} using {protocol} on port {port}."
             ),
             status="verified",
-            category="Telemetry Signature",
+            category="Application Configuration",
         ),
         EvidenceItem(
             id="ev-6",
-            title="Service health state transition verified",
+            title="Recorded experiment status",
             description=(
-                f"{target_name} transitioned to CRITICAL / FAILED with blast radius encompassing "
-                f"{len(affected_ids)} downstream dependent service(s)."
+                f"The experiment record reports status '{status_str}' for the test targeting {target_name}."
             ),
             status="verified",
-            category="Health Monitoring",
+            category="Experiment",
         ),
     ]
 
@@ -721,17 +709,16 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         probable_root_cause = f"{target_name} {fault_type}"
 
     summary = (
-        f"Fault cascade initiated by simulated {display_fault_name} in {target_name} ({svc_type}). "
-        f"Unhandled dependency socket timeouts in downstream caller(s) "
-        f"({', '.join(caller_names[:2]) or 'callers'}) propagated through the topology to ingress endpoints."
+        f"The experiment records a {display_fault_name} targeting {target_name} ({svc_type}). "
+        f"The application dependency graph identifies {', '.join(caller_names[:2]) or 'no downstream services'} "
+        f"as dependent services."
     )
 
     why_explanation = (
-        f"FaultLens evaluated topological dependency distance, exact event timestamps, telemetry signatures, and control group isolation. "
-        f"The initial failure occurred at T+00s directly on {target_name}. "
-        f"Downstream service(s) ({', '.join(caller_names[:2]) or 'callers'}) exhibited cascading latency surges and socket timeouts after a {latency_lag} propagation lag. "
-        f"Meanwhile, {len(unaffected_services)} non-dependent services maintained normal baseline operation, confirming the failure was isolated strictly along the dependency tree. "
-        f"The multi-signal correlation score is {conf_str} ({conf_level})."
+        f"The experiment record identifies {target_name} as the target of the {display_fault_name}. "
+        f"Dependency traversal found {', '.join(caller_names[:2]) or 'no downstream services'} connected to that target. "
+        f"{len(unaffected_services)} other service(s) are outside this dependency path. "
+        "This result is based on the experiment record and configured dependency graph, not live telemetry."
     )
 
     return RootCauseResponse(
@@ -750,10 +737,6 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         confidenceBreakdown=conf_breakdown,
         summary=summary,
         whyExplanation=why_explanation,
-        topologicalDistance=topological_distance,
-        latencyLag=latency_lag,
-        temporalCorrelation=temporal_correlation,
-        blastRadiusConfinement=blast_radius_confinement,
         rootCauseService=root_cause_service,
         downstreamSymptoms=downstream_symptoms,
         unaffectedServices=unaffected_services,

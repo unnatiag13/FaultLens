@@ -8154,5 +8154,14 @@
       }
     }
   ],
-  "remediation_reviews": {}
+  "remediation_reviews": {
+    "exp-126c4a8e20d7": {
+      "experimentId": "exp-126c4a8e20d7",
+      "decision": "Rejected",
+      "status": "Rejected by Developer",
+      "notes": "",
+      "reviewer": "Unnati",
+      "reviewedAt": "2026-12-04T16:04:39.640204+00:00"
+    }
+  }
 }

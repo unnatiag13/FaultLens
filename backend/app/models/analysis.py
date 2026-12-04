@@ -97,10 +97,6 @@ class RootCauseResponse(BaseModel):
     confidenceBreakdown: Dict[str, Any]
     summary: str
     whyExplanation: str
-    topologicalDistance: str
-    latencyLag: str
-    temporalCorrelation: str
-    blastRadiusConfinement: str
     rootCauseService: RootCauseService
     downstreamSymptoms: List[DownstreamSymptom] = []
     unaffectedServices: List[UnaffectedService] = []
