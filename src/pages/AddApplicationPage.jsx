@@ -7,7 +7,7 @@ import { Input, Textarea, Select } from '../components/ui/Input';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { applicationService } from '../services/applicationService';
-import { MOCK_COMPOSE_TEMPLATE } from '../data/mockData';
+import { SAMPLE_COMPOSE_TEMPLATE } from '../data/sampleCompose';
 import {
   UploadCloud,
   Shield,
@@ -26,7 +26,7 @@ export function AddApplicationPage() {
   const [description, setDescription] = useState('Distributed payment orchestration cluster with Postgres and worker replicas.');
   const [connectionType, setConnectionType] = useState('docker-compose');
   const [environment, setEnvironment] = useState('Testing');
-  const [composeYaml, setComposeYaml] = useState(MOCK_COMPOSE_TEMPLATE);
+  const [composeYaml, setComposeYaml] = useState(SAMPLE_COMPOSE_TEMPLATE);
   const [isolationEnabled] = useState(true);
 
   const [isConnecting, setIsConnecting] = useState(false);
@@ -263,7 +263,7 @@ export function AddApplicationPage() {
               variant="primary"
               size="md"
               icon={GitFork}
-              onClick={() => navigate(`/applications/${createdApp?.id || 'app-ecommerce'}/graph`)}
+              onClick={() => navigate(`/applications/${createdApp?.id}/graph`)}
             >
               Review Dependency Graph →
             </Button>

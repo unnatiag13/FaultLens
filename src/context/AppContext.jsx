@@ -5,7 +5,7 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   const [applications, setApplications] = useState([]);
-  const [selectedAppId, setSelectedAppId] = useState('app-ecommerce');
+  const [selectedAppId, setSelectedAppId] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const fetchApps = async () => {

@@ -23,4 +23,10 @@ export default defineConfig({
       },
     },
   },
+
+  // In production the frontend calls the backend directly via VITE_API_URL.
+  // Set VITE_API_URL in your Vercel environment variables to your Render URL.
+  define: {
+    __API_BASE__: JSON.stringify(process.env.VITE_API_URL || ''),
+  },
 });

@@ -90,7 +90,10 @@ export function DashboardPage() {
   }, [selectedApp?.id, reloadKey]);
 
   const getGreeting = () => {
-    return 'Good morning';
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
   };
 
   const healthyCount = services.filter((s) => s.status === 'healthy').length;
@@ -432,7 +435,7 @@ export function DashboardPage() {
                 className="w-full text-left p-2.5 rounded-xl bg-stone-50 hover:bg-orange-50/70 border border-stone-200 hover:border-orange-200 text-xs transition-colors flex items-center justify-between group"
               >
                 <div>
-                  <p className="font-semibold text-stone-800 group-hover:text-brand-primary">Inject Payment Failure</p>
+                  <p className="font-semibold text-stone-800 group-hover:text-brand-primary">Inject Service Failure</p>
                   <p className="text-[10px] text-stone-400 font-mono">Process SIGTERM simulation</p>
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-brand-primary" />

@@ -104,4 +104,7 @@ class RootCauseResponse(BaseModel):
     evidence: List[EvidenceItem] = []
     timeline: List[TimelineItem] = []
     recommendations: List[RecommendationItem] = []
+    # Optional Gemini AI enrichment (present only when GEMINI_API_KEY is set)
+    aiEnhanced: bool = False
+    aiAnalysis: Optional[Dict[str, Any]] = None
 

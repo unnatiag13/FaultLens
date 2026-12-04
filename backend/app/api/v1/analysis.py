@@ -18,7 +18,10 @@ router = APIRouter(
     summary="Get Root Cause Analysis for a specific experiment",
     description="Evaluates failure origin, failure propagation DAG, telemetry correlations, explainable confidence score, and actionable recommendations.",
 )
-async def get_root_cause_analysis(experiment_id: str):
+# Note: engine handlers are intentionally plain `def` (not async) so FastAPI
+# runs them in its worker threadpool — the optional Gemini call inside the
+# engines is blocking I/O and must not stall the event loop.
+def get_root_cause_analysis(experiment_id: str):
     """
     Dynamically performs Root Cause Analysis for the given experiment_id:
     - Identifies original fault-injected service.
@@ -37,7 +40,7 @@ async def get_root_cause_analysis(experiment_id: str):
     status_code=status.HTTP_200_OK,
     summary="Get Root Cause Analysis (Query or Most Recent fallback)",
 )
-async def get_root_cause_analysis_query(experiment_id: Optional[str] = Query(None, description="Optional experiment ID")):
+def get_root_cause_analysis_query(experiment_id: Optional[str] = Query(None, description="Optional experiment ID")):
     """
     Fallback endpoint allowing RCA query by query param, or resolving to the
     most recent experiment if no experiment_id is specified.

@@ -1,4 +1,6 @@
-const API_URL = '/api/v1/analysis';
+import API_BASE from '../config/apiConfig';
+
+const API_URL = `${API_BASE}/api/v1/analysis`;
 
 async function apiRequest(url, options = {}) {
   const response = await fetch(url, {

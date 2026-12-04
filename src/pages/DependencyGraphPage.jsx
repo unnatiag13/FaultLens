@@ -22,7 +22,7 @@ export function DependencyGraphPage() {
   const { addToast } = useToast();
   const navigate = useNavigate();
 
-  const appId = id || selectedApp?.id || 'app-ecommerce';
+  const appId = id || selectedApp?.id;
 
   const [loading, setLoading] = useState(true);
   const [graphData, setGraphData] = useState({ nodes: [], edges: [] });

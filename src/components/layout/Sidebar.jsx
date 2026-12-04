@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -13,12 +13,16 @@ import {
   User,
   Shield,
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  Bot,
+  CircleCheck,
+  CircleSlash
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
+import { aiService } from '../../services/aiService';
 
 export function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }) {
   const { user, logout } = useAuth();
@@ -26,11 +30,24 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }) {
   const navigate = useNavigate();
   const [showSettings, setShowSettings] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [aiStatus, setAiStatus] = useState({ enabled: false, keyConfigured: false, model: null });
+
+  // Load Gemini AI integration status when the settings modal is opened.
+  useEffect(() => {
+    if (!showSettings) return;
+    let isMounted = true;
+    aiService.getAiStatus().then((status) => {
+      if (isMounted) setAiStatus(status);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [showSettings]);
 
   const navItems = [
     { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
     { label: 'Applications', to: '/applications', icon: Layers },
-    { label: 'Dependency Graph', to: `/applications/${selectedApp?.id || 'app-ecommerce'}/graph`, icon: GitFork },
+    { label: 'Dependency Graph', to: `/applications/${selectedApp?.id || ''}/graph`, icon: GitFork },
     { label: 'Experiments', to: '/experiments', icon: Flame },
     { label: 'Root Cause', to: '/analysis/root-cause', icon: HelpCircle },
     { label: 'AI Remediation', to: '/remediation', icon: Sparkles },
@@ -172,18 +189,43 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }) {
           <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 space-y-2">
             <h4 className="font-semibold text-stone-700">Backend API URL</h4>
             <div className="flex items-center gap-2 font-mono text-[11px] text-stone-500 bg-white px-3 py-1.5 rounded-lg border border-stone-200">
-              <span className="text-brand-primary">http://localhost:8000</span>
-              <span className="text-stone-400">(FastAPI Gateway - Ready)</span>
+              <span className="text-brand-primary">FastAPI Gateway (proxied via /api)</span>
+              <span className="text-stone-400">(Auto-detected)</span>
             </div>
           </div>
 
           <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 space-y-2">
-            <h4 className="font-semibold text-stone-700">AI Remediation Engine</h4>
+            <div className="flex items-center justify-between">
+              <h4 className="font-semibold text-stone-700 flex items-center gap-1.5">
+                <Bot className="w-3.5 h-3.5 text-brand-primary" />
+                <span>AI Remediation Engine (Google Gemini)</span>
+              </h4>
+              {aiStatus.enabled ? (
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                  <CircleCheck className="w-3 h-3" />
+                  Active
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                  <CircleSlash className="w-3 h-3" />
+                  Not Configured
+                </span>
+              )}
+            </div>
             <p className="text-stone-500">
-              Model: <span className="font-mono text-amber-600 font-medium">FaultLens-RCA-v2.4 (Strict Developer Review Mode)</span>
+              Model: <span className="font-mono text-amber-600 font-medium">{aiStatus.model || 'Not configured'}</span>
             </p>
+            {aiStatus.enabled ? (
+              <p className="text-[11px] text-stone-400">
+                Root Cause Analysis narratives and remediation patches are enhanced by Gemini. Deterministic fallback remains active for every request.
+              </p>
+            ) : (
+              <p className="text-[11px] text-stone-400">
+                Set the <code className="font-mono text-rose-600">GEMINI_API_KEY</code> environment variable (or create <code className="font-mono">backend/.env</code>) to enable Gemini-powered RCA and AI remediation. The platform continues to run with its built-in deterministic engine until then.
+              </p>
+            )}
             <p className="text-[11px] text-stone-400">
-              Autonomous production code deployment is permanently disabled.
+              Autonomous production code deployment is permanently disabled. All AI output requires developer sign-off.
             </p>
           </div>
         </div>

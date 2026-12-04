@@ -3,6 +3,8 @@ from typing import Dict, Any, List, Tuple, Optional
 from fastapi import HTTPException
 
 from app.services.store import store_instance
+from app.services.ai_enrichment import enrich_rca_with_ai
+from app import config
 from app.models.analysis import (
     RootCauseResponse,
     RootCauseService,
@@ -205,7 +207,7 @@ def generate_recommendations(
                 title="Distributed Deadline Propagation",
                 category="Protocol Optimization",
                 priority="Medium",
-                targetService="api-gateway",
+                targetService=caller_ids[1] if len(caller_ids) > 1 else primary_caller_id,
                 description=(
                     f"Propagate 'X-Request-Deadline' headers from the API Gateway down to {target_name}. "
                     f"Allow downstream services to abort processing already expired transactions."
@@ -291,7 +293,7 @@ def generate_recommendations(
                 title="Client-Side Rate Limiting & Load Shedding",
                 category="Traffic Control",
                 priority="Medium",
-                targetService="api-gateway",
+                targetService=caller_ids[1] if len(caller_ids) > 1 else primary_caller_id,
                 description=(
                     f"Enable active rate limiting on the edge API Gateway to shed excess requests before they cascade "
                     f"into {target_name}."
@@ -415,6 +417,52 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         else fault_type
     )
 
+    # Effective injected parameters — custom fault values override the
+    # documented built-in defaults so RCA text reflects what was actually
+    # injected, not a fixed number.
+    cf_params = (custom_fault or {}).get("parameters") or {}
+    latency_ms = None
+    try:
+        latency_ms = int(cf_params.get("latencyMs"))
+    except (TypeError, ValueError):
+        latency_ms = None
+    if latency_ms is None and "latency" in (fault_type or "").lower():
+        # Documented built-in High Latency profile.
+        latency_ms = config.BUILTIN_LATENCY_MS
+    packet_loss_pct = cf_params.get("packetLossPercent")
+    http_code = cf_params.get("httpCode")
+    http_error_rate = cf_params.get("errorRate")
+    resource_intensity = cf_params.get("intensity")
+    db_issue = cf_params.get("issueType")
+    termination_signal = cf_params.get("signal")
+
+    # Symptom mode: custom category when present, otherwise keyword-mapped
+    # built-in fault type.
+    if custom_cat:
+        cc = custom_cat.lower()
+        if "latency" in cc:
+            symptom_mode = "latency"
+        elif "packet" in cc:
+            symptom_mode = "packet_loss"
+        elif "http" in cc:
+            symptom_mode = "http_error"
+        elif "database" in cc or "db" in cc or "pool" in cc:
+            symptom_mode = "database"
+        elif "resource" in cc:
+            symptom_mode = "resource"
+        elif "process" in cc or "termination" in cc or "kill" in cc:
+            symptom_mode = "failure"
+        else:
+            symptom_mode = "failure"
+    elif "latency" in (fault_type or "").lower():
+        symptom_mode = "latency"
+    elif "database" in (fault_type or "").lower() or "db" in (fault_type or "").lower():
+        symptom_mode = "database"
+    elif "503" in (fault_type or "").lower() or "http" in (fault_type or "").lower() or "api" in (fault_type or "").lower():
+        symptom_mode = "http_error"
+    else:
+        symptom_mode = "failure"
+
     # 3. Locate Target Service Metadata
     target_svc = next((s for s in services if s.get("id") == target_id), None)
     target_in_graph = target_svc is not None
@@ -473,14 +521,25 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         if level == 1:
             role = "Direct Consumer"
             status = "degraded"
-            if "latency" in fault_type.lower():
-                symptom = f"Socket read timeout after 2500ms waiting for {target_name}. Thread pool blocked in WAIT_IO."
-            elif "database" in fault_type.lower() or "db" in fault_type.lower():
-                symptom = f"Database lease acquisition timeout. Active connection pool exhausted."
-            elif "503" in fault_type.lower():
-                symptom = f"Received HTTP 503 Service Unavailable from upstream {target_name}. Aborting checkout pipeline."
+            if symptom_mode == "latency":
+                socket_timeout = (latency_ms or config.BUILTIN_LATENCY_MS) + 1000
+                symptom = f"Socket read timeout after {socket_timeout}ms waiting for {target_name} ({latency_ms or config.BUILTIN_LATENCY_MS}ms injected delay). Thread pool blocked in WAIT_IO."
+            elif symptom_mode == "packet_loss":
+                loss_label = f"{packet_loss_pct}%" if packet_loss_pct is not None else "synthetic"
+                symptom = f"TCP retransmission stall on {target_name} under {loss_label} packet loss. Socket buffers drained, callers blocked in WAIT_IO."
+            elif symptom_mode == "database":
+                issue_label = db_issue or "Connection pool saturation"
+                symptom = f"Database lease acquisition timeout. {issue_label}: active connection pool exhausted."
+            elif symptom_mode == "http_error":
+                code_label = int(http_code) if http_code else 503
+                rate_label = f" at {http_error_rate}% injection rate" if http_error_rate else ""
+                symptom = f"Received HTTP {code_label} from upstream {target_name}{rate_label}. Synchronous request pipeline aborted."
+            elif symptom_mode == "resource":
+                intensity_label = f"{resource_intensity}%" if resource_intensity is not None else "elevated"
+                symptom = f"Resource saturation ({intensity_label}) on {target_name} starved worker capacity; caller requests queued behind throttled handlers."
             else:
-                symptom = f"Unhandled connection refused (ECONNREFUSED) when querying {target_name} on port {port}."
+                sig_label = f" ({termination_signal})" if termination_signal else ""
+                symptom = f"Unhandled connection refused (ECONNREFUSED) when querying {target_name} on port {port}{sig_label}."
             why_symptom = f"Tier 1 direct caller. Relies directly on {target_name} for synchronous transactions."
         elif level == 2:
             role = "Transitive Consumer"
@@ -523,14 +582,18 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
     # 8. Reconstruct Propagation Path Chain
     propagation_path: List[PropagationStep] = []
     # Step 0: Root Cause
-    if "latency" in fault_type.lower():
-        origin_impact = f"Controlled 1500ms network jitter injected into {target_name}. Queue depth increased."
-    elif "database" in fault_type.lower() or "db" in fault_type.lower():
-        origin_impact = f"Simulated connection pool saturation on {target_name}. Max connection limit breached."
-    elif "503" in fault_type.lower():
-        origin_impact = f"Injected synthetic HTTP 503 response policy on {target_name}."
+    if symptom_mode == "latency":
+        origin_impact = f"Controlled {latency_ms or config.BUILTIN_LATENCY_MS}ms network delay injected into {target_name}. Queue depth increased."
+    elif symptom_mode == "packet_loss":
+        origin_impact = f"Synthetic packet loss ({packet_loss_pct}%) injected on {target_name}. Retransmission timers extended."
+    elif symptom_mode == "database":
+        origin_impact = f"{db_issue or 'Connection pool saturation'} simulated on {target_name}. Max connection limit breached."
+    elif symptom_mode == "http_error":
+        origin_impact = f"Injected synthetic HTTP {int(http_code) if http_code else 503} response policy on {target_name} at {http_error_rate or 100}% of requests."
+    elif symptom_mode == "resource":
+        origin_impact = f"Resource exhaustion ({resource_intensity}%) applied to {target_name}. Handler throughput degraded."
     else:
-        origin_impact = f"Process crash / SIGTERM container termination. Ingress TCP socket listener stopped."
+        origin_impact = f"Process crash / {termination_signal or 'SIGTERM'} container termination. Ingress TCP socket listener stopped."
 
     propagation_path.append(
         PropagationStep(
@@ -585,8 +648,8 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
             detail=(
                 f"Health check probe failed on {target_name}:{port} ({protocol}). "
                 f"Container process {container_id} stopped responding."
-                if "failure" in fault_type.lower()
-                else f"Latency threshold breach (>1500ms) on {target_name}:{port}."
+                if symptom_mode == "failure"
+                else f"Latency threshold breach (>{latency_ms or config.BUILTIN_LATENCY_MS}ms) on {target_name}:{port}."
             ),
             type="critical",
             badge="FAILED",
@@ -721,7 +784,8 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         "This result is based on the experiment record and configured dependency graph, not live telemetry."
     )
 
-    return RootCauseResponse(
+    return enrich_rca_with_ai(
+        RootCauseResponse(
         experimentId=sanitized_id,
         applicationId=app_id,
         applicationName=app_name,
@@ -744,5 +808,6 @@ def generate_root_cause_analysis(experiment_id: str) -> RootCauseResponse:
         evidence=evidence,
         timeline=timeline,
         recommendations=recommendations,
+        )
     )
 

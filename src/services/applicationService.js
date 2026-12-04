@@ -1,7 +1,9 @@
+import API_BASE from '../config/apiConfig';
 
-import { MOCK_APPLICATIONS } from '../data/mockData';
+// All application, service, graph, experiment, and remediation data is
+// loaded from the live FastAPI backend (see the services layer below).
 
-const API_BASE = '/api/v1/applications';
+const API_BASE_URL = `${API_BASE}/api/v1/applications`;
 
 async function apiRequest(url, options = {}) {
   const response = await fetch(url, {
@@ -22,15 +24,16 @@ async function apiRequest(url, options = {}) {
 
 export const applicationService = {
   async getApplications() {
-    return apiRequest(API_BASE);
+    return apiRequest(API_BASE_URL);
   },
 
   async getApplicationById(id) {
-    return apiRequest(`${API_BASE}/${id}`);
+    return apiRequest(`${API_BASE_URL}/${id}`);
   },
 
-  async getServices(appId = 'app-ecommerce') {
-    return apiRequest(`${API_BASE}/${appId}/services`);
+  async getServices(appId) {
+    if (!appId) return [];
+    return apiRequest(`${API_BASE_URL}/${appId}/services`);
   },
 
   async getServiceById(appId, serviceId) {
@@ -38,12 +41,13 @@ export const applicationService = {
     return services.find((service) => service.id === serviceId) || null;
   },
 
-  async getDependencies(appId = 'app-ecommerce') {
-    return apiRequest(`${API_BASE}/${appId}/dependencies`);
+  async getDependencies(appId) {
+    if (!appId) return { nodes: [], edges: [] };
+    return apiRequest(`${API_BASE_URL}/${appId}/dependencies`);
   },
 
   async connectApplication(appData) {
-    return apiRequest(`${API_BASE}/connect`, {
+    return apiRequest(`${API_BASE_URL}/connect`, {
       method: 'POST',
       body: JSON.stringify({
         name: appData.name,

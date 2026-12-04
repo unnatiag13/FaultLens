@@ -159,7 +159,74 @@
       "lastUpdated": "Just now",
       "repository": "Uploaded local docker-compose.yml",
       "composeFile": "docker-compose.yml",
-      "composeYaml": "services:\n  frontend:\n    image: nginx:alpine\n    ports:\n      - \"8080:80\"\n    depends_on:\n      - backend\n\n  backend:\n    image: python:3.12-slim\n    command: [\"python\", \"-c\", \"import time; print('Demo backend service running'); time.sleep(3600)\"]\n    depends_on:\n      - database\n\n  database:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_DB: faultlens_demo\n      POSTGRES_USER: demo_user\n      POSTGRES_PASSWORD: demo_password\n"
+      "composeYaml": "services:\n  frontend:\n    image: nginx:alpine\n    ports:\n      - \"8080:80\"\n    depends_on:\n      - backend\n\n  backend:\n    image: python:3.12-slim\n    command: [\"python\", \"-c\", \"import time; print('Demo backend service running'); time.sleep(3600)\"]\n    depends_on:\n      - database\n\n  database:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_DB: faultlens_demo\n      POSTGRES_USER: demo_user\n      POSTGRES_PASSWORD: demo_password\n",
+      "isDemoApp": true
+    },
+    {
+      "id": "app-ecommerce",
+      "name": "E-Commerce Platform",
+      "status": "Operational with warnings",
+      "statusType": "warning",
+      "description": "Distributed microservices architecture powering checkout, cart, payment processing, and inventory catalog in an isolated Docker sandbox.",
+      "environment": "Docker Compose (Isolated Sandbox)",
+      "isolation": "Strict Container Isolation Enabled",
+      "servicesCount": 8,
+      "dependenciesCount": 11,
+      "experimentsCount": 12,
+      "activeIssues": 1,
+      "lastExperiment": {
+        "name": "Payment Service Failure Simulation",
+        "status": "Completed",
+        "result": "Impact Detected",
+        "time": "2 hours ago"
+      },
+      "lastUpdated": "10 minutes ago",
+      "repository": "github.com/engineering/ecommerce-core",
+      "composeFile": "docker-compose.resilience.yml"
+    },
+    {
+      "id": "app-crm",
+      "name": "CRM & Billing Suite",
+      "status": "Operational",
+      "statusType": "healthy",
+      "description": "Customer relations and automated billing dispatch platform running containerized worker queues and relational databases.",
+      "environment": "Docker Compose (Isolated Sandbox)",
+      "isolation": "Strict Container Isolation Enabled",
+      "servicesCount": 6,
+      "dependenciesCount": 7,
+      "experimentsCount": 4,
+      "activeIssues": 0,
+      "lastExperiment": {
+        "name": "Billing DB Replica Timeout",
+        "status": "Completed",
+        "result": "Resilient (Auto-failover OK)",
+        "time": "Yesterday"
+      },
+      "lastUpdated": "1 day ago",
+      "repository": "github.com/engineering/crm-billing",
+      "composeFile": "docker-compose.sandbox.yml"
+    },
+    {
+      "id": "app-streaming",
+      "name": "Real-time Event Ingestion",
+      "status": "Operational",
+      "statusType": "healthy",
+      "description": "High-throughput Kafka and consumer worker cluster validating event streaming resilience under broker network partition.",
+      "environment": "Docker Compose (Isolated Sandbox)",
+      "isolation": "Strict Container Isolation Enabled",
+      "servicesCount": 5,
+      "dependenciesCount": 6,
+      "experimentsCount": 8,
+      "activeIssues": 0,
+      "lastExperiment": {
+        "name": "Kafka Broker 2 Network Drop",
+        "status": "Completed",
+        "result": "Partition Handled",
+        "time": "3 days ago"
+      },
+      "lastUpdated": "3 days ago",
+      "repository": "github.com/engineering/event-pipeline",
+      "composeFile": "docker-compose.cluster.yml"
     }
   ],
   "services_store": {
@@ -5170,6 +5237,2597 @@
   },
   "experiments": [
     {
+      "id": "exp-b575fe6178c5",
+      "name": "Product Service Failure Simulation",
+      "applicationId": "app-1a24189db16",
+      "applicationName": "test3",
+      "targetServiceId": "product",
+      "targetServiceName": "Product",
+      "faultType": "Service Failure",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 60,
+      "status": "Recovered",
+      "result": "Experiment window ended; service recovered and final impact preserved",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-05T01:39:05.492799+05:30",
+      "description": "",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "inventory",
+        "order",
+        "gateway"
+      ],
+      "levelMap": {
+        "product": 0,
+        "inventory": 1,
+        "order": 1,
+        "gateway": 1
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure",
+      "timestampUpdated": "2026-12-05T01:40:15.107370+05:30"
+    },
+    {
+      "id": "exp-0afad1eb3788",
+      "name": "Product Catalog - CPU Core Spike",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "catalog-service",
+      "targetServiceName": "Product Catalog",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Running",
+      "result": "Custom fault 'CPU Core Spike' (Resource Exhaustion) injected into Product Catalog; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.790839+05:30",
+      "description": "Heavy analytical aggregations should shed background load automatically.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "catalog-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "CPU Core Spike",
+        "category": "resource_exhaustion",
+        "parameters": {
+          "resourceType": "CPU",
+          "intensity": 90.0
+        },
+        "hypothesis": "Heavy analytical aggregations should shed background load automatically.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Resource Exhaustion"
+      },
+      "customCategory": "Resource Exhaustion",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-8a11984279db",
+      "name": "Payment Service - Graceful Kill Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 45,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Graceful Kill Test' (Process Termination) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.758116+05:30",
+      "description": "Payment worker should gracefully drain queue before shutting down.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Graceful Kill Test",
+        "category": "process_termination",
+        "parameters": {
+          "signal": "SIGTERM"
+        },
+        "hypothesis": "Payment worker should gracefully drain queue before shutting down.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Process Termination"
+      },
+      "customCategory": "Process Termination",
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-8dfeb47555bf",
+      "name": "Inventory Service - Intermittent Flap",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Intermittent Flap' (Packet Loss) injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.739254+05:30",
+      "description": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Intermittent Flap",
+        "category": "packet_loss",
+        "parameters": {
+          "packetLossPercent": 35.0
+        },
+        "hypothesis": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Packet Loss"
+      },
+      "customCategory": "Packet Loss",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-74ccc289e488",
+      "name": "Order Service - WAN Delay Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "order-service",
+      "targetServiceName": "Order Service",
+      "faultType": "Custom Fault",
+      "severity": "Medium",
+      "duration": 90,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'WAN Delay Surge' (Network Latency) injected into Order Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.723162+05:30",
+      "description": "Order service should back off and not drop active user checkouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "order-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "WAN Delay Surge",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 2500
+        },
+        "hypothesis": "Order service should back off and not drop active user checkouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-579700f2e3dc",
+      "name": "Notification Service - Rate Limit 429 Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "notification-service",
+      "targetServiceName": "Notification Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 120,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Rate Limit 429 Surge' (HTTP Error) injected into Notification Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.695896+05:30",
+      "description": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "notification-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Rate Limit 429 Surge",
+        "category": "http_error",
+        "parameters": {
+          "httpCode": 429,
+          "errorRate": 80.0
+        },
+        "hypothesis": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "HTTP Error"
+      },
+      "customCategory": "HTTP Error",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-496851dc1cdd",
+      "name": "Payment Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "High Latency",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.649064+05:30",
+      "description": "",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-73551b1d5e14",
+      "name": "Payment Service - Integration Circuit Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Integration Circuit Test' (Network Latency) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.625912+05:30",
+      "description": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Integration Circuit Test",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 3000
+        },
+        "hypothesis": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-52c0efd47705",
+      "name": "Inventory Service Database Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Database Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.608809+05:30",
+      "description": "Standard test for Database Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Database Failure"
+    },
+    {
+      "id": "exp-ed68f505910e",
+      "name": "Inventory Service HTTP/API Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "HTTP/API Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.592428+05:30",
+      "description": "Standard test for HTTP/API Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "HTTP/API Failure"
+    },
+    {
+      "id": "exp-93a356309d27",
+      "name": "Inventory Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.567591+05:30",
+      "description": "Standard test for High Latency",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-8b98265dbe08",
+      "name": "Inventory Service Service Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "E-Commerce Platform",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Service Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:31:23.541679+05:30",
+      "description": "Standard test for Service Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-0f17e4a7aedc",
+      "name": "Product Catalog - CPU Core Spike",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "catalog-service",
+      "targetServiceName": "Product Catalog",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'CPU Core Spike' (Resource Exhaustion) injected into Product Catalog; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:18.133550+05:30",
+      "description": "Heavy analytical aggregations should shed background load automatically.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "catalog-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "CPU Core Spike",
+        "category": "resource_exhaustion",
+        "parameters": {
+          "resourceType": "CPU",
+          "intensity": 90.0
+        },
+        "hypothesis": "Heavy analytical aggregations should shed background load automatically.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Resource Exhaustion"
+      },
+      "customCategory": "Resource Exhaustion",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-08dd7204f6e5",
+      "name": "Payment Service - Graceful Kill Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 45,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Graceful Kill Test' (Process Termination) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:18.102707+05:30",
+      "description": "Payment worker should gracefully drain queue before shutting down.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Graceful Kill Test",
+        "category": "process_termination",
+        "parameters": {
+          "signal": "SIGTERM"
+        },
+        "hypothesis": "Payment worker should gracefully drain queue before shutting down.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Process Termination"
+      },
+      "customCategory": "Process Termination",
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-1ff262bc9673",
+      "name": "Inventory Service - Intermittent Flap",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Intermittent Flap' (Packet Loss) injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:18.072766+05:30",
+      "description": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Intermittent Flap",
+        "category": "packet_loss",
+        "parameters": {
+          "packetLossPercent": 35.0
+        },
+        "hypothesis": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Packet Loss"
+      },
+      "customCategory": "Packet Loss",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-aecd0e8e5b74",
+      "name": "Order Service - WAN Delay Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "order-service",
+      "targetServiceName": "Order Service",
+      "faultType": "Custom Fault",
+      "severity": "Medium",
+      "duration": 90,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'WAN Delay Surge' (Network Latency) injected into Order Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:18.043914+05:30",
+      "description": "Order service should back off and not drop active user checkouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "order-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "WAN Delay Surge",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 2500
+        },
+        "hypothesis": "Order service should back off and not drop active user checkouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-6018c33cbd02",
+      "name": "Notification Service - Rate Limit 429 Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "notification-service",
+      "targetServiceName": "Notification Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 120,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Rate Limit 429 Surge' (HTTP Error) injected into Notification Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:18.019667+05:30",
+      "description": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "notification-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Rate Limit 429 Surge",
+        "category": "http_error",
+        "parameters": {
+          "httpCode": 429,
+          "errorRate": 80.0
+        },
+        "hypothesis": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "HTTP Error"
+      },
+      "customCategory": "HTTP Error",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-6fc294ea504a",
+      "name": "Payment Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "High Latency",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:17.989110+05:30",
+      "description": "",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-1f0e9a631fc0",
+      "name": "Payment Service - Integration Circuit Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Integration Circuit Test' (Network Latency) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:17.955294+05:30",
+      "description": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Integration Circuit Test",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 3000
+        },
+        "hypothesis": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-62de096bfd4f",
+      "name": "Inventory Service Database Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Database Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:17.916810+05:30",
+      "description": "Standard test for Database Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Database Failure"
+    },
+    {
+      "id": "exp-d0405aec39c5",
+      "name": "Inventory Service HTTP/API Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "HTTP/API Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:17.878068+05:30",
+      "description": "Standard test for HTTP/API Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "HTTP/API Failure"
+    },
+    {
+      "id": "exp-27b80482ac2e",
+      "name": "Inventory Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:17.839053+05:30",
+      "description": "Standard test for High Latency",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-42526a9aed38",
+      "name": "Inventory Service Service Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Service Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:18:17.792264+05:30",
+      "description": "Standard test for Service Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-3082b38fd062",
+      "name": "Product Catalog - CPU Core Spike",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "catalog-service",
+      "targetServiceName": "Product Catalog",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'CPU Core Spike' (Resource Exhaustion) injected into Product Catalog; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:10.054267+05:30",
+      "description": "Heavy analytical aggregations should shed background load automatically.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "catalog-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "CPU Core Spike",
+        "category": "resource_exhaustion",
+        "parameters": {
+          "resourceType": "CPU",
+          "intensity": 90.0
+        },
+        "hypothesis": "Heavy analytical aggregations should shed background load automatically.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Resource Exhaustion"
+      },
+      "customCategory": "Resource Exhaustion",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-944efe5586f5",
+      "name": "Payment Service - Graceful Kill Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 45,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Graceful Kill Test' (Process Termination) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:10.011519+05:30",
+      "description": "Payment worker should gracefully drain queue before shutting down.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Graceful Kill Test",
+        "category": "process_termination",
+        "parameters": {
+          "signal": "SIGTERM"
+        },
+        "hypothesis": "Payment worker should gracefully drain queue before shutting down.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Process Termination"
+      },
+      "customCategory": "Process Termination",
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-cdf2975d0fb3",
+      "name": "Inventory Service - Intermittent Flap",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Intermittent Flap' (Packet Loss) injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.974870+05:30",
+      "description": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Intermittent Flap",
+        "category": "packet_loss",
+        "parameters": {
+          "packetLossPercent": 35.0
+        },
+        "hypothesis": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Packet Loss"
+      },
+      "customCategory": "Packet Loss",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-cedd1654018f",
+      "name": "Order Service - WAN Delay Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "order-service",
+      "targetServiceName": "Order Service",
+      "faultType": "Custom Fault",
+      "severity": "Medium",
+      "duration": 90,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'WAN Delay Surge' (Network Latency) injected into Order Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.942088+05:30",
+      "description": "Order service should back off and not drop active user checkouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "order-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "WAN Delay Surge",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 2500
+        },
+        "hypothesis": "Order service should back off and not drop active user checkouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-d69fd6061bdc",
+      "name": "Notification Service - Rate Limit 429 Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "notification-service",
+      "targetServiceName": "Notification Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 120,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Rate Limit 429 Surge' (HTTP Error) injected into Notification Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.909198+05:30",
+      "description": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "notification-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Rate Limit 429 Surge",
+        "category": "http_error",
+        "parameters": {
+          "httpCode": 429,
+          "errorRate": 80.0
+        },
+        "hypothesis": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "HTTP Error"
+      },
+      "customCategory": "HTTP Error",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-df251adfe1a6",
+      "name": "Payment Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "High Latency",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.873160+05:30",
+      "description": "",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-ff57ec597d9d",
+      "name": "Payment Service - Integration Circuit Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Integration Circuit Test' (Network Latency) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.834397+05:30",
+      "description": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Integration Circuit Test",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 3000
+        },
+        "hypothesis": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-e5a7ac272ba7",
+      "name": "Inventory Service Database Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Database Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.801513+05:30",
+      "description": "Standard test for Database Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Database Failure"
+    },
+    {
+      "id": "exp-e3340956690a",
+      "name": "Inventory Service HTTP/API Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "HTTP/API Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.773998+05:30",
+      "description": "Standard test for HTTP/API Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "HTTP/API Failure"
+    },
+    {
+      "id": "exp-2519c4751ad4",
+      "name": "Inventory Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.750796+05:30",
+      "description": "Standard test for High Latency",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-aad01d8876aa",
+      "name": "Inventory Service Service Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Service Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:15:09.728897+05:30",
+      "description": "Standard test for Service Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-9f3943bbdcf6",
+      "name": "Product Catalog - CPU Core Spike",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "catalog-service",
+      "targetServiceName": "Product Catalog",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'CPU Core Spike' (Resource Exhaustion) injected into Product Catalog; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.760381+05:30",
+      "description": "Heavy analytical aggregations should shed background load automatically.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "catalog-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "CPU Core Spike",
+        "category": "resource_exhaustion",
+        "parameters": {
+          "resourceType": "CPU",
+          "intensity": 90.0
+        },
+        "hypothesis": "Heavy analytical aggregations should shed background load automatically.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Resource Exhaustion"
+      },
+      "customCategory": "Resource Exhaustion",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-d7ed26adee82",
+      "name": "Payment Service - Graceful Kill Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 45,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Graceful Kill Test' (Process Termination) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.738949+05:30",
+      "description": "Payment worker should gracefully drain queue before shutting down.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Graceful Kill Test",
+        "category": "process_termination",
+        "parameters": {
+          "signal": "SIGTERM"
+        },
+        "hypothesis": "Payment worker should gracefully drain queue before shutting down.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Process Termination"
+      },
+      "customCategory": "Process Termination",
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-8ce0e2d24b81",
+      "name": "Inventory Service - Intermittent Flap",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Intermittent Flap' (Packet Loss) injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.710790+05:30",
+      "description": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Intermittent Flap",
+        "category": "packet_loss",
+        "parameters": {
+          "packetLossPercent": 35.0
+        },
+        "hypothesis": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Packet Loss"
+      },
+      "customCategory": "Packet Loss",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-b8df11244c79",
+      "name": "Order Service - WAN Delay Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "order-service",
+      "targetServiceName": "Order Service",
+      "faultType": "Custom Fault",
+      "severity": "Medium",
+      "duration": 90,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'WAN Delay Surge' (Network Latency) injected into Order Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.694722+05:30",
+      "description": "Order service should back off and not drop active user checkouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "order-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "WAN Delay Surge",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 2500
+        },
+        "hypothesis": "Order service should back off and not drop active user checkouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-8e15647d14cc",
+      "name": "Notification Service - Rate Limit 429 Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "notification-service",
+      "targetServiceName": "Notification Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 120,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Rate Limit 429 Surge' (HTTP Error) injected into Notification Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.678619+05:30",
+      "description": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "notification-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Rate Limit 429 Surge",
+        "category": "http_error",
+        "parameters": {
+          "httpCode": 429,
+          "errorRate": 80.0
+        },
+        "hypothesis": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "HTTP Error"
+      },
+      "customCategory": "HTTP Error",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-93398269bbc0",
+      "name": "Payment Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "High Latency",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.659525+05:30",
+      "description": "",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-5b0f3c629573",
+      "name": "Payment Service - Integration Circuit Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Integration Circuit Test' (Network Latency) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.639043+05:30",
+      "description": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Integration Circuit Test",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 3000
+        },
+        "hypothesis": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-b8a8cfe18d44",
+      "name": "Inventory Service Database Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Database Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.620644+05:30",
+      "description": "Standard test for Database Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Database Failure"
+    },
+    {
+      "id": "exp-b3acdb2fa36c",
+      "name": "Inventory Service HTTP/API Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "HTTP/API Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.604751+05:30",
+      "description": "Standard test for HTTP/API Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "HTTP/API Failure"
+    },
+    {
+      "id": "exp-2a4f7434d88f",
+      "name": "Inventory Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.587365+05:30",
+      "description": "Standard test for High Latency",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-a78a78499404",
+      "name": "Inventory Service Service Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Service Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:51.570055+05:30",
+      "description": "Standard test for Service Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-2041bdbde0c4",
+      "name": "Product Catalog - CPU Core Spike",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "catalog-service",
+      "targetServiceName": "Product Catalog",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'CPU Core Spike' (Resource Exhaustion) injected into Product Catalog; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.804540+05:30",
+      "description": "Heavy analytical aggregations should shed background load automatically.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "catalog-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "CPU Core Spike",
+        "category": "resource_exhaustion",
+        "parameters": {
+          "resourceType": "CPU",
+          "intensity": 90.0
+        },
+        "hypothesis": "Heavy analytical aggregations should shed background load automatically.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Resource Exhaustion"
+      },
+      "customCategory": "Resource Exhaustion",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-c12e7f10b6e3",
+      "name": "Payment Service - Graceful Kill Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 45,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Graceful Kill Test' (Process Termination) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.773200+05:30",
+      "description": "Payment worker should gracefully drain queue before shutting down.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Graceful Kill Test",
+        "category": "process_termination",
+        "parameters": {
+          "signal": "SIGTERM"
+        },
+        "hypothesis": "Payment worker should gracefully drain queue before shutting down.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Process Termination"
+      },
+      "customCategory": "Process Termination",
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-07b2dcd264df",
+      "name": "Inventory Service - Intermittent Flap",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Intermittent Flap' (Packet Loss) injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.746117+05:30",
+      "description": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Intermittent Flap",
+        "category": "packet_loss",
+        "parameters": {
+          "packetLossPercent": 35.0
+        },
+        "hypothesis": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Packet Loss"
+      },
+      "customCategory": "Packet Loss",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-23d0cb8a5267",
+      "name": "Order Service - WAN Delay Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "order-service",
+      "targetServiceName": "Order Service",
+      "faultType": "Custom Fault",
+      "severity": "Medium",
+      "duration": 90,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'WAN Delay Surge' (Network Latency) injected into Order Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.709184+05:30",
+      "description": "Order service should back off and not drop active user checkouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "order-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "WAN Delay Surge",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 2500
+        },
+        "hypothesis": "Order service should back off and not drop active user checkouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-69add22b1a30",
+      "name": "Notification Service - Rate Limit 429 Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "notification-service",
+      "targetServiceName": "Notification Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 120,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Rate Limit 429 Surge' (HTTP Error) injected into Notification Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.683068+05:30",
+      "description": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "notification-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Rate Limit 429 Surge",
+        "category": "http_error",
+        "parameters": {
+          "httpCode": 429,
+          "errorRate": 80.0
+        },
+        "hypothesis": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "HTTP Error"
+      },
+      "customCategory": "HTTP Error",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-127493ac3103",
+      "name": "Payment Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "High Latency",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.654197+05:30",
+      "description": "",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-949d7e2b6250",
+      "name": "Payment Service - Integration Circuit Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Integration Circuit Test' (Network Latency) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.614986+05:30",
+      "description": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Integration Circuit Test",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 3000
+        },
+        "hypothesis": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-ed53cd9cb08f",
+      "name": "Inventory Service Database Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Database Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.577449+05:30",
+      "description": "Standard test for Database Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Database Failure"
+    },
+    {
+      "id": "exp-996055c7de5d",
+      "name": "Inventory Service HTTP/API Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "HTTP/API Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.544613+05:30",
+      "description": "Standard test for HTTP/API Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "HTTP/API Failure"
+    },
+    {
+      "id": "exp-dd24f36c067f",
+      "name": "Inventory Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.524961+05:30",
+      "description": "Standard test for High Latency",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-9d83bcb5fa17",
+      "name": "Inventory Service Service Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Service Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:42.510962+05:30",
+      "description": "Standard test for Service Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-22d01231c2ac",
+      "name": "Product Catalog - CPU Core Spike",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "catalog-service",
+      "targetServiceName": "Product Catalog",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'CPU Core Spike' (Resource Exhaustion) injected into Product Catalog; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.299197+05:30",
+      "description": "Heavy analytical aggregations should shed background load automatically.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "catalog-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "CPU Core Spike",
+        "category": "resource_exhaustion",
+        "parameters": {
+          "resourceType": "CPU",
+          "intensity": 90.0
+        },
+        "hypothesis": "Heavy analytical aggregations should shed background load automatically.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Resource Exhaustion"
+      },
+      "customCategory": "Resource Exhaustion",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-dd80ffe8d714",
+      "name": "Payment Service - Graceful Kill Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 45,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Graceful Kill Test' (Process Termination) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.282177+05:30",
+      "description": "Payment worker should gracefully drain queue before shutting down.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Graceful Kill Test",
+        "category": "process_termination",
+        "parameters": {
+          "signal": "SIGTERM"
+        },
+        "hypothesis": "Payment worker should gracefully drain queue before shutting down.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Process Termination"
+      },
+      "customCategory": "Process Termination",
+      "simulatedBehavior": "Service Failure"
+    },
+    {
+      "id": "exp-ef8fd2539f17",
+      "name": "Inventory Service - Intermittent Flap",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Intermittent Flap' (Packet Loss) injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.241362+05:30",
+      "description": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Intermittent Flap",
+        "category": "packet_loss",
+        "parameters": {
+          "packetLossPercent": 35.0
+        },
+        "hypothesis": "TCP retransmission should handle packet drops up to 35% without failing requests.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Packet Loss"
+      },
+      "customCategory": "Packet Loss",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-78b6584f0654",
+      "name": "Order Service - WAN Delay Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "order-service",
+      "targetServiceName": "Order Service",
+      "faultType": "Custom Fault",
+      "severity": "Medium",
+      "duration": 90,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'WAN Delay Surge' (Network Latency) injected into Order Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.197585+05:30",
+      "description": "Order service should back off and not drop active user checkouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "order-service": 0,
+        "api-gateway": 1,
+        "external-clients": 2
+      },
+      "customFault": {
+        "name": "WAN Delay Surge",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 2500
+        },
+        "hypothesis": "Order service should back off and not drop active user checkouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-11081aef6859",
+      "name": "Notification Service - Rate Limit 429 Surge",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "notification-service",
+      "targetServiceName": "Notification Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 120,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Rate Limit 429 Surge' (HTTP Error) injected into Notification Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.161126+05:30",
+      "description": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "notification-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Rate Limit 429 Surge",
+        "category": "http_error",
+        "parameters": {
+          "httpCode": 429,
+          "errorRate": 80.0
+        },
+        "hypothesis": "Shipping gateway should trigger rate limit backoff on 429 responses.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "HTTP Error"
+      },
+      "customCategory": "HTTP Error",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-fd07e7cce901",
+      "name": "Payment Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "High Latency",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.116489+05:30",
+      "description": "",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-f0d6b3827375",
+      "name": "Payment Service - Integration Circuit Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "payment-service",
+      "targetServiceName": "Payment Service",
+      "faultType": "Custom Fault",
+      "severity": "High",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Custom fault 'Integration Circuit Test' (Network Latency) injected into Payment Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.076975+05:30",
+      "description": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "payment-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": {
+        "name": "Integration Circuit Test",
+        "category": "network_latency",
+        "parameters": {
+          "latencyMs": 3000
+        },
+        "hypothesis": "Validate that caller gracefully degrades during 3000ms socket timeouts.",
+        "sandboxIsolated": true,
+        "categoryDisplay": "Network Latency"
+      },
+      "customCategory": "Network Latency",
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-e9d565952ef0",
+      "name": "Inventory Service Database Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Database Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.040089+05:30",
+      "description": "Standard test for Database Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Database Failure"
+    },
+    {
+      "id": "exp-24f0790e9f6c",
+      "name": "Inventory Service HTTP/API Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "HTTP/API Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:35.008014+05:30",
+      "description": "Standard test for HTTP/API Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "HTTP/API Failure"
+    },
+    {
+      "id": "exp-00502b474001",
+      "name": "Inventory Service High Latency Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "High Latency",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:34.980450+05:30",
+      "description": "Standard test for High Latency",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "High Latency"
+    },
+    {
+      "id": "exp-670db19a83e7",
+      "name": "Inventory Service Service Failure Test",
+      "applicationId": "app-ecommerce",
+      "applicationName": "test3",
+      "targetServiceId": "inventory-service",
+      "targetServiceName": "Inventory Service",
+      "faultType": "Service Failure",
+      "severity": "Medium",
+      "duration": 60,
+      "elapsed": 0,
+      "status": "Completed",
+      "result": "Fault injected into Inventory Service; blast radius active",
+      "confidence": "Evaluated (Active Topology)",
+      "date": "Just now",
+      "timestamp": "2026-12-04T23:14:34.956341+05:30",
+      "description": "Standard test for Service Failure",
+      "environment": "Docker Compose (Isolated)",
+      "dockerFaultExecuted": false,
+      "affectedServices": [
+        "order-service",
+        "api-gateway",
+        "external-clients"
+      ],
+      "levelMap": {
+        "inventory-service": 0,
+        "order-service": 1,
+        "api-gateway": 2,
+        "external-clients": 3
+      },
+      "customFault": null,
+      "customCategory": null,
+      "simulatedBehavior": "Service Failure"
+    },
+    {
       "id": "exp-ebd49b0982e5",
       "name": "Gateway Service Failure Simulation",
       "applicationId": "app-1a24189db16",
@@ -5180,7 +7838,7 @@
       "severity": "High",
       "duration": 60,
       "elapsed": 60,
-      "status": "Recovered",
+      "status": "Completed",
       "result": "Experiment window ended; service recovered and final impact preserved",
       "confidence": "Evaluated (Active Topology)",
       "date": "Just now",
@@ -5208,7 +7866,7 @@
       "severity": "High",
       "duration": 60,
       "elapsed": 0,
-      "status": "Recovered",
+      "status": "Completed",
       "result": "Stopped by Operator; target service recovered",
       "confidence": "Evaluated (Active Topology)",
       "date": "Just now",
@@ -5239,7 +7897,7 @@
       "severity": "High",
       "duration": 60,
       "elapsed": 0,
-      "status": "Recovered",
+      "status": "Completed",
       "result": "Stopped by Operator; target service recovered",
       "confidence": "Evaluated (Active Topology)",
       "date": "Just now",
@@ -5272,7 +7930,7 @@
       "severity": "High",
       "duration": 30,
       "elapsed": 30,
-      "status": "Recovered",
+      "status": "Completed",
       "result": "Experiment window ended; service recovered and final impact preserved",
       "confidence": "Evaluated (Active Topology)",
       "date": "Just now",
@@ -5305,7 +7963,7 @@
       "severity": "High",
       "duration": 60,
       "elapsed": 0,
-      "status": "Recovered",
+      "status": "Completed",
       "result": "Stopped by Operator; target service recovered",
       "confidence": "Evaluated (Active Topology)",
       "date": "Just now",
@@ -5344,7 +8002,7 @@
       "severity": "High",
       "duration": 30,
       "elapsed": 30,
-      "status": "Recovered",
+      "status": "Completed",
       "result": "Experiment window ended; service recovered and final impact preserved",
       "confidence": "Evaluated (Active Topology)",
       "date": "Just now",
@@ -5375,7 +8033,7 @@
       "severity": "High",
       "duration": 60,
       "elapsed": 0,
-      "status": "Running",
+      "status": "Completed",
       "result": "Custom fault 'CPU Core Spike' (Resource Exhaustion) injected into Product Catalog; blast radius active",
       "confidence": "Evaluated (Active Topology)",
       "date": "Just now",
@@ -8190,6 +10848,14 @@
       "notes": "",
       "reviewer": "Unnati",
       "reviewedAt": "2026-12-04T16:04:39.640204+00:00"
+    },
+    "exp-ebd49b0982e5": {
+      "experimentId": "exp-ebd49b0982e5",
+      "decision": "Approved",
+      "status": "Approved for Staging Deployment",
+      "notes": "GOOD",
+      "reviewer": "Gargaditya094",
+      "reviewedAt": "2026-12-04T17:10:28.569903+00:00"
     }
   }
 }

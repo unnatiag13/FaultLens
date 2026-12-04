@@ -7,7 +7,8 @@ import re
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.services.store import store_instance
+from app.services.store import store_instance, is_demo_app_id, is_demo_service_id
+from app import config
 from app.api.v1.docker_faults import (
     execute_demo_frontend_fault,
     recover_demo_frontend,
@@ -17,6 +18,9 @@ from app.api.v1.docker_faults import (
     recover_demo_database,
 )
 
+# Legacy demo application id — kept only as a fallback marker; runtime
+# resolution now goes through store.is_demo_app_id() so the demo app survives
+# store resets. Do not add new usages of this constant.
 DEMO_APPLICATION_ID = "app-1a1204bcde7"
 DEMO_FRONTEND_SERVICE_ID = "frontend"
 
@@ -25,30 +29,22 @@ router = APIRouter(
     tags=["Experiments"]
 )
 
-CUSTOM_NAME_REGEX = re.compile(r"^[A-Za-z0-9 _-]{3,60}$")
+# Validation limits live in app/config.py (single source of truth, mirrored
+# by the frontend in src/config/faultConfig.js).
+CUSTOM_NAME_REGEX = re.compile(
+    r"^[A-Za-z0-9 _-]{"
+    rf"{config.NAME_MIN_LENGTH},{config.NAME_MAX_LENGTH}"
+    r"}$"
+)
 
-VALID_CUSTOM_CATEGORIES = {
-    "process_termination",
-    "network_latency",
-    "packet_loss",
-    "http_error",
-    "resource_exhaustion",
-    "database_issues",
-}
+VALID_CUSTOM_CATEGORIES = set(config.CUSTOM_CATEGORIES)
 
 CATEGORY_NORMALIZATION = {
-    "process_termination": "Process Termination",
-    "process termination": "Process Termination",
-    "network_latency": "Network Latency",
-    "network latency": "Network Latency",
-    "packet_loss": "Packet Loss",
-    "packet loss": "Packet Loss",
-    "http_error": "HTTP Error",
-    "http error": "HTTP Error",
-    "resource_exhaustion": "Resource Exhaustion",
-    "resource exhaustion": "Resource Exhaustion",
-    "database_issues": "Database Issues",
-    "database issues": "Database Issues",
+    **{slug: config.CATEGORY_DISPLAY[slug] for slug in config.CUSTOM_CATEGORIES},
+    **{
+        config.CATEGORY_DISPLAY[slug].lower(): config.CATEGORY_DISPLAY[slug]
+        for slug in config.CUSTOM_CATEGORIES
+    },
 }
 
 
@@ -77,8 +73,15 @@ class CustomFaultPayload(BaseModel):
     @classmethod
     def validate_name(cls, v: str) -> str:
         trimmed = (v or "").strip()
-        if not (3 <= len(trimmed) <= 60):
-            raise ValueError("Custom fault name must be between 3 and 60 characters.")
+        if not (
+            config.NAME_MIN_LENGTH
+            <= len(trimmed)
+            <= config.NAME_MAX_LENGTH
+        ):
+            raise ValueError(
+                f"Custom fault name must be between "
+                f"{config.NAME_MIN_LENGTH} and {config.NAME_MAX_LENGTH} characters."
+            )
         if not CUSTOM_NAME_REGEX.match(trimmed):
             raise ValueError("Custom fault name may only contain alphanumeric characters, spaces, hyphens, and underscores.")
         return trimmed
@@ -114,8 +117,8 @@ class CustomFaultPayload(BaseModel):
 
         if cat == "process_termination":
             sig = str(params.get("signal", "SIGTERM")).upper()
-            if sig not in ("SIGTERM", "SIGKILL"):
-                raise ValueError("Process Termination signal must be SIGTERM or SIGKILL.")
+            if sig not in config.TERMINATION_SIGNALS:
+                raise ValueError(f"Process Termination signal must be {' or '.join(config.TERMINATION_SIGNALS)}.")
             self.parameters["signal"] = sig
 
         elif cat == "network_latency":
@@ -126,8 +129,15 @@ class CustomFaultPayload(BaseModel):
                 lat_int = int(lat)
             except (ValueError, TypeError):
                 raise ValueError("Network latency must be a valid number.")
-            if not (50 <= lat_int <= 10000):
-                raise ValueError("Network latency must be between 50 and 10000 ms.")
+            if not (
+                config.NETWORK_LATENCY_MIN_MS
+                <= lat_int
+                <= config.NETWORK_LATENCY_MAX_MS
+            ):
+                raise ValueError(
+                    f"Network latency must be between "
+                    f"{config.NETWORK_LATENCY_MIN_MS} and {config.NETWORK_LATENCY_MAX_MS} ms."
+                )
             self.parameters["latencyMs"] = lat_int
 
         elif cat == "packet_loss":
@@ -138,8 +148,15 @@ class CustomFaultPayload(BaseModel):
                 loss_num = float(loss)
             except (ValueError, TypeError):
                 raise ValueError("Packet loss percentage must be a valid number.")
-            if not (1 <= loss_num <= 100):
-                raise ValueError("Packet loss percentage must be between 1 and 100%.")
+            if not (
+                config.PACKET_LOSS_MIN_PERCENT
+                <= loss_num
+                <= config.PACKET_LOSS_MAX_PERCENT
+            ):
+                raise ValueError(
+                    f"Packet loss percentage must be between "
+                    f"{config.PACKET_LOSS_MIN_PERCENT} and {config.PACKET_LOSS_MAX_PERCENT}%."
+                )
             self.parameters["packetLossPercent"] = loss_num
 
         elif cat == "http_error":
@@ -150,30 +167,46 @@ class CustomFaultPayload(BaseModel):
                 code_int = int(code)
             except (ValueError, TypeError):
                 raise ValueError("HTTP code must be a valid integer.")
-            if code_int not in (400, 404, 429, 500, 502, 503, 504):
-                raise ValueError("HTTP error code must be one of: 400, 404, 429, 500, 502, 503, 504.")
-            
+            if code_int not in config.HTTP_ERROR_CODES:
+                raise ValueError(
+                    f"HTTP error code must be one of: {', '.join(str(c) for c in config.HTTP_ERROR_CODES)}."
+                )
+
             rate = params.get("errorRate") or params.get("rate") or 100
             try:
                 rate_num = float(rate)
             except (ValueError, TypeError):
                 raise ValueError("HTTP error rate must be a valid number.")
-            if not (1 <= rate_num <= 100):
-                raise ValueError("HTTP error rate must be between 1 and 100%.")
+            if not (
+                config.HTTP_ERROR_RATE_MIN_PERCENT
+                <= rate_num
+                <= config.HTTP_ERROR_RATE_MAX_PERCENT
+            ):
+                raise ValueError(
+                    f"HTTP error rate must be between "
+                    f"{config.HTTP_ERROR_RATE_MIN_PERCENT} and {config.HTTP_ERROR_RATE_MAX_PERCENT}%."
+                )
             self.parameters["httpCode"] = code_int
             self.parameters["errorRate"] = rate_num
 
         elif cat == "resource_exhaustion":
             res_type = str(params.get("resourceType") or params.get("type") or "CPU").upper()
-            if res_type not in ("CPU", "MEMORY"):
-                raise ValueError("Resource exhaustion type must be CPU or Memory.")
+            if res_type not in config.RESOURCE_TYPES:
+                raise ValueError(f"Resource exhaustion type must be {' or '.join(config.RESOURCE_TYPES)}.")
             intensity = params.get("intensity") or params.get("utilization") or 50
             try:
                 intensity_num = float(intensity)
             except (ValueError, TypeError):
                 raise ValueError("Resource intensity must be a valid number.")
-            if not (10 <= intensity_num <= 100):
-                raise ValueError("Resource intensity must be between 10 and 100%.")
+            if not (
+                config.RESOURCE_INTENSITY_MIN_PERCENT
+                <= intensity_num
+                <= config.RESOURCE_INTENSITY_MAX_PERCENT
+            ):
+                raise ValueError(
+                    f"Resource intensity must be between "
+                    f"{config.RESOURCE_INTENSITY_MIN_PERCENT} and {config.RESOURCE_INTENSITY_MAX_PERCENT}%."
+                )
             self.parameters["resourceType"] = res_type
             self.parameters["intensity"] = intensity_num
 
@@ -210,14 +243,25 @@ class ExperimentCreate(BaseModel):
                 raise ValueError(
                     "Custom Fault Injection requires 'custom_fault' configuration with name, category, and parameters."
                 )
-            # Duration check for custom faults: max 600s
-            if not (1 <= self.duration <= 600):
-                raise ValueError("Custom fault duration must be between 1 and 600 seconds.")
+            # Duration check for custom faults: bounded max
+            if not (
+                config.CUSTOM_DURATION_MIN_SECONDS
+                <= self.duration
+                <= config.CUSTOM_DURATION_MAX_SECONDS
+            ):
+                raise ValueError(
+                    f"Custom fault duration must be between "
+                    f"{config.CUSTOM_DURATION_MIN_SECONDS} and "
+                    f"{config.CUSTOM_DURATION_MAX_SECONDS} seconds."
+                )
 
-            # Hypothesis check: min 15 chars (can be in description or custom_fault.hypothesis)
+            # Hypothesis check: minimum length (can be in description or custom_fault.hypothesis)
             hyp = (self.description or cf.hypothesis or "").strip()
-            if len(hyp) < 15:
-                raise ValueError("Hypothesis / description for custom fault must be at least 15 characters.")
+            if len(hyp) < config.MIN_HYPOTHESIS_LENGTH:
+                raise ValueError(
+                    f"Hypothesis / description for custom fault must be at least "
+                    f"{config.MIN_HYPOTHESIS_LENGTH} characters."
+                )
 
             # Harmonize fields
             self.custom_fault = cf
@@ -304,9 +348,9 @@ async def create_experiment(payload: ExperimentCreate):
     # If demo application and built-in fault: preserve existing demo container rule
     if not is_custom:
         if (
-            payload.applicationId == DEMO_APPLICATION_ID
+            is_demo_app_id(payload.applicationId)
             and (
-                payload.targetServiceId not in {"frontend", "backend", "database"}
+                not is_demo_service_id(payload.targetServiceId)
                 or payload.faultType != "Service Failure"
             )
         ):
@@ -324,7 +368,7 @@ async def create_experiment(payload: ExperimentCreate):
     # Simulation only: never call docker_faults.py for custom faults.
     if (
         not is_custom
-        and payload.applicationId == DEMO_APPLICATION_ID
+        and is_demo_app_id(payload.applicationId)
         and payload.faultType == "Service Failure"
     ):
         try:

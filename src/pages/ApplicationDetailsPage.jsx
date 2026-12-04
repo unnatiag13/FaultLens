@@ -170,7 +170,7 @@ export function ApplicationDetailsPage() {
             <p className="text-[11px] text-stone-500">Explore interactive nodes, failure blast radius, and network hops.</p>
           </div>
         </div>
-        <Link to={`/applications/${app?.id || 'app-ecommerce'}/graph`}>
+        <Link to={`/applications/${app?.id}/graph`}>
           <Button variant="secondary" size="sm" icon={ExternalLink}>
             Open Graph Canvas
           </Button>

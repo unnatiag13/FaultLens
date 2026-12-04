@@ -417,6 +417,20 @@ class Store:
             except Exception as e:
                 print(f"Error loading store from disk: {e}")
 
+        # Ensure seed applications are always available (they may have been
+        # absent from an older/persisted store file). Without this, seed
+        # experiments and the demo topology reference a missing application.
+        existing_app_ids = {app.get("id") for app in self.applications}
+        for seed_app in SEED_APPLICATIONS:
+            if seed_app["id"] not in existing_app_ids:
+                self.applications.append(dict(seed_app))
+
+        # Ensure the seeded e-commerce topology is resolvable for its application.
+        if "app-ecommerce" in self.applications and "app-ecommerce" not in self.services_store:
+            self.services_store["app-ecommerce"] = list(SEED_SERVICES_ECOMMERCE)
+        if "app-ecommerce" in self.applications and "app-ecommerce" not in self.graph_store:
+            self.graph_store["app-ecommerce"] = dict(SEED_GRAPH_ECOMMERCE)
+
         # Ensure seed experiments are available if not present
         existing_ids = {e.get("id") for e in self.experiments}
         for seed_exp in SEED_EXPERIMENTS:
@@ -444,7 +458,8 @@ class Store:
         for app in self.applications:
             if app["id"] == app_id:
                 return app
-        return self.applications[0] if self.applications else None
+        # Unknown application: return None so API layers raise a proper 404.
+        return None
 
     def get_experiment_by_id(self, exp_id: str) -> Optional[Dict[str, Any]]:
         for exp in self.experiments:
@@ -456,14 +471,12 @@ class Store:
         return None
 
     def get_services(self, app_id: str) -> List[Dict[str, Any]]:
-        if app_id in self.services_store:
-            return self.services_store[app_id]
-        return self.services_store.get("app-ecommerce", [])
+        # Unknown application: no silent fallback to another app's topology.
+        return self.services_store.get(app_id, [])
 
     def get_dependencies(self, app_id: str) -> Dict[str, Any]:
-        if app_id in self.graph_store:
-            return self.graph_store[app_id]
-        return self.graph_store.get("app-ecommerce", {"nodes": [], "edges": []})
+        # Unknown application: empty graph rather than another app's graph.
+        return self.graph_store.get(app_id, {"nodes": [], "edges": []})
 
     def compute_affected_services(self, app_id: str, target_service_id: str):
         """
@@ -569,3 +582,44 @@ class Store:
 
 # Global store instance
 store_instance = Store()
+
+# ---------------------------------------------------------------------------
+# Demo application resolution
+# ---------------------------------------------------------------------------
+# Previously this demo-app identity was a single hardcoded store row ID
+# ("app-1a1204bcde7"). If that row was ever deleted or the store reset,
+# physical fault injection silently stopped working. The demo app is now
+# resolved by a stable marker: an isDemoApp flag, the app name, or the
+# legacy ID as a final fallback.
+DEMO_APP_FALLBACK_ID = "app-1a1204bcde7"
+DEMO_APP_NAME = "demo app"
+DEMO_APP_SERVICE_IDS = {"frontend", "backend", "database"}
+
+
+def _mark_demo_apps(apps: List[Dict[str, Any]]) -> None:
+    for app in apps:
+        name = (app.get("name") or "").strip().lower()
+        if (
+            app.get("isDemoApp")
+            or app.get("id") == DEMO_APP_FALLBACK_ID
+            or name == DEMO_APP_NAME
+        ):
+            app["isDemoApp"] = True
+
+
+_mark_demo_apps(store_instance.applications)
+
+
+def is_demo_app_id(app_id: str) -> bool:
+    """True when app_id refers to the physical Docker demo application."""
+    app = next(
+        (a for a in store_instance.applications if a.get("id") == app_id), None
+    )
+    if app is None:
+        return app_id == DEMO_APP_FALLBACK_ID
+    return bool(app.get("isDemoApp"))
+
+
+def is_demo_service_id(service_id: str) -> bool:
+    """True when service_id is one of the physical demo containers."""
+    return service_id in DEMO_APP_SERVICE_IDS

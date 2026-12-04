@@ -10,6 +10,18 @@ import { useToast } from '../context/ToastContext';
 import { experimentService } from '../services/experimentService';
 import { applicationService } from '../services/applicationService';
 import {
+  CUSTOM_FAULT_LIMITS,
+  CUSTOM_CATEGORIES,
+  TERMINATION_SIGNALS,
+  HTTP_ERROR_CODES,
+  RESOURCE_TYPES,
+  DB_ISSUE_MODES,
+  BUILTIN_FAULT_TYPES,
+  SEVERITY_LEVELS,
+  DURATION_PRESETS,
+  CUSTOM_NAME_REGEX,
+} from '../config/faultConfig';
+import {
   Flame,
   AlertTriangle,
   Radio,
@@ -42,7 +54,7 @@ export function CreateExperimentPage() {
   const [faultType, setFaultType] = useState(initialFault);
   const [duration, setDuration] = useState('60');
   const [severity, setSeverity] = useState('High');
-  const [description, setDescription] = useState('Simulate a payment service outage in the staging sandbox to observe checkout failure cascades.');
+  const [description, setDescription] = useState('');
   const [services, setServices] = useState([]);
   const [existingExperiments, setExistingExperiments] = useState([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -110,40 +122,56 @@ export function CreateExperimentPage() {
     (exp) => exp.targetServiceId === targetServiceId && exp.status === 'Running'
   );
 
-  // Custom fault validation rules
-  const customNameValid = /^[A-Za-z0-9 _-]{3,60}$/.test(customName.trim());
-  const customHypothesisValid = customHypothesis.trim().length >= 15;
+  // Custom fault validation rules (limits shared with the backend via
+  // src/config/faultConfig.js — mirrored from backend/app/config.py)
+  const L = CUSTOM_FAULT_LIMITS;
+  const customNameValid = CUSTOM_NAME_REGEX.test(customName.trim());
+  const customHypothesisValid = customHypothesis.trim().length >= L.minHypothesisLength;
   const durationNum = Number(duration);
-  const customDurationValid = !isNaN(durationNum) && durationNum >= 1 && durationNum <= 600;
+  const customDurationValid =
+    !isNaN(durationNum) &&
+    durationNum >= L.customDurationMinSeconds &&
+    durationNum <= L.customDurationMaxSeconds;
 
   let categoryParamsValid = true;
   let categoryErrorMsg = '';
 
   if (customCategory === 'process_termination') {
-    categoryParamsValid = ['SIGTERM', 'SIGKILL'].includes(customSignal);
-    if (!categoryParamsValid) categoryErrorMsg = 'Signal must be SIGTERM or SIGKILL.';
+    categoryParamsValid = TERMINATION_SIGNALS.some((s) => s.value === customSignal);
+    if (!categoryParamsValid) categoryErrorMsg = `Signal must be ${TERMINATION_SIGNALS.map((s) => s.value).join(' or ')}.`;
   } else if (customCategory === 'network_latency') {
     const lat = Number(customLatency);
-    categoryParamsValid = !isNaN(lat) && lat >= 50 && lat <= 10000;
-    if (!categoryParamsValid) categoryErrorMsg = 'Latency must be between 50 and 10,000 ms.';
+    categoryParamsValid =
+      !isNaN(lat) && lat >= L.networkLatencyMinMs && lat <= L.networkLatencyMaxMs;
+    if (!categoryParamsValid)
+      categoryErrorMsg = `Latency must be between ${L.networkLatencyMinMs} and ${L.networkLatencyMaxMs.toLocaleString()} ms.`;
   } else if (customCategory === 'packet_loss') {
     const loss = Number(customPacketLoss);
-    categoryParamsValid = !isNaN(loss) && loss >= 1 && loss <= 100;
-    if (!categoryParamsValid) categoryErrorMsg = 'Packet loss percentage must be between 1 and 100%.';
+    categoryParamsValid =
+      !isNaN(loss) && loss >= L.packetLossMinPercent && loss <= L.packetLossMaxPercent;
+    if (!categoryParamsValid)
+      categoryErrorMsg = `Packet loss percentage must be between ${L.packetLossMinPercent} and ${L.packetLossMaxPercent}%.`;
   } else if (customCategory === 'http_error') {
     const code = Number(customHttpCode);
     const rate = Number(customErrorRate);
-    const codeValid = [400, 404, 429, 500, 502, 503, 504].includes(code);
-    const rateValid = !isNaN(rate) && rate >= 1 && rate <= 100;
+    const codeValid = HTTP_ERROR_CODES.some((c) => Number(c.value) === code);
+    const rateValid =
+      !isNaN(rate) && rate >= L.httpErrorRateMinPercent && rate <= L.httpErrorRateMaxPercent;
     categoryParamsValid = codeValid && rateValid;
-    if (!codeValid) categoryErrorMsg = 'Status code must be 400, 404, 429, 500, 502, 503, or 504.';
-    else if (!rateValid) categoryErrorMsg = 'Error rate must be between 1 and 100%.';
+    if (!codeValid)
+      categoryErrorMsg = `Status code must be one of ${HTTP_ERROR_CODES.map((c) => c.value).join(', ')}.`;
+    else if (!rateValid)
+      categoryErrorMsg = `Error rate must be between ${L.httpErrorRateMinPercent} and ${L.httpErrorRateMaxPercent}%.`;
   } else if (customCategory === 'resource_exhaustion') {
     const intens = Number(customIntensity);
-    const typeValid = ['CPU', 'Memory'].includes(customResourceType);
-    const intensValid = !isNaN(intens) && intens >= 10 && intens <= 100;
+    const typeValid = RESOURCE_TYPES.some((t) => t.value === customResourceType);
+    const intensValid =
+      !isNaN(intens) &&
+      intens >= L.resourceIntensityMinPercent &&
+      intens <= L.resourceIntensityMaxPercent;
     categoryParamsValid = typeValid && intensValid;
-    if (!intensValid) categoryErrorMsg = 'Resource intensity must be between 10 and 100%.';
+    if (!intensValid)
+      categoryErrorMsg = `Resource intensity must be between ${L.resourceIntensityMinPercent} and ${L.resourceIntensityMaxPercent}%.`;
   } else if (customCategory === 'database_issues') {
     categoryParamsValid = Boolean(customDbIssue);
   }
@@ -242,14 +270,9 @@ export function CreateExperimentPage() {
     }
   };
 
-  const categoryLabels = {
-    process_termination: 'Process Termination (SIGTERM/SIGKILL)',
-    network_latency: 'Network Latency (50-10,000 ms)',
-    packet_loss: 'Packet Loss (1-100 %)',
-    http_error: 'HTTP Error (400, 404, 429, 500, 502, 503, 504)',
-    resource_exhaustion: 'Resource Exhaustion (CPU/Memory Pressure)',
-    database_issues: 'Database Issues (Pool Saturation / Timeout)',
-  };
+  const categoryLabels = Object.fromEntries(
+    CUSTOM_CATEGORIES.map((c) => [c.value, c.label])
+  );
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
@@ -309,10 +332,7 @@ export function CreateExperimentPage() {
               value={faultType}
               onChange={(e) => setFaultType(e.target.value)}
               options={[
-                { value: 'Service Failure', label: 'Service Failure (SIGTERM Process Termination)' },
-                { value: 'High Latency', label: 'High Latency (1500ms Synthetic TCP Delay)' },
-                { value: 'HTTP/API Failure', label: 'HTTP/API Failure (503 Service Unavailable Intermittent)' },
-                { value: 'Database Failure', label: 'Database Failure (Connection Pool Saturation)' },
+                ...BUILTIN_FAULT_TYPES,
                 { value: 'custom', label: 'Custom Fault Injection (Define your own)' },
               ]}
             />
@@ -346,14 +366,7 @@ export function CreateExperimentPage() {
                   label="Fault Category *"
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
-                  options={[
-                    { value: 'process_termination', label: 'Process Termination (SIGTERM/SIGKILL)' },
-                    { value: 'network_latency', label: 'Network Latency (50-10,000 ms)' },
-                    { value: 'packet_loss', label: 'Packet Loss (1-100 %)' },
-                    { value: 'http_error', label: 'HTTP Error (400, 404, 429, 500, 502, 503, 504)' },
-                    { value: 'resource_exhaustion', label: 'Resource Exhaustion (CPU/Memory Pressure)' },
-                    { value: 'database_issues', label: 'Database Issues (Connection Pool / Timeout)' },
-                  ]}
+                  options={CUSTOM_CATEGORIES}
                 />
 
                 {/* CATEGORY SPECIFIC PARAMETERS */}
@@ -363,10 +376,7 @@ export function CreateExperimentPage() {
                       label="Termination Signal *"
                       value={customSignal}
                       onChange={(e) => setCustomSignal(e.target.value)}
-                      options={[
-                        { value: 'SIGTERM', label: 'SIGTERM (Graceful Process Termination Request)' },
-                        { value: 'SIGKILL', label: 'SIGKILL (Immediate Process Kill)' },
-                      ]}
+                      options={TERMINATION_SIGNALS}
                     />
                   </div>
                 )}
@@ -376,17 +386,18 @@ export function CreateExperimentPage() {
                     <Input
                       label="Injected Latency (ms) *"
                       type="number"
-                      min="50"
-                      max="10000"
+                      min={L.networkLatencyMinMs}
+                      max={L.networkLatencyMaxMs}
                       step="50"
                       value={customLatency}
                       onChange={(e) => setCustomLatency(e.target.value)}
                       error={
-                        (hasInteracted || customLatency) && (Number(customLatency) < 50 || Number(customLatency) > 10000)
-                          ? 'Latency must be between 50 and 10,000 ms.'
+                        (hasInteracted || customLatency) &&
+                        (Number(customLatency) < L.networkLatencyMinMs || Number(customLatency) > L.networkLatencyMaxMs)
+                          ? `Latency must be between ${L.networkLatencyMinMs} and ${L.networkLatencyMaxMs.toLocaleString()} ms.`
                           : undefined
                       }
-                      helperText="Synthetic TCP socket read delay (50 - 10,000 ms)"
+                      helperText={`Synthetic TCP socket read delay (${L.networkLatencyMinMs} - ${L.networkLatencyMaxMs.toLocaleString()} ms)`}
                     />
                   </div>
                 )}
@@ -396,17 +407,18 @@ export function CreateExperimentPage() {
                     <Input
                       label="Packet Loss Rate (%) *"
                       type="number"
-                      min="1"
-                      max="100"
+                      min={L.packetLossMinPercent}
+                      max={L.packetLossMaxPercent}
                       step="1"
                       value={customPacketLoss}
                       onChange={(e) => setCustomPacketLoss(e.target.value)}
                       error={
-                        (hasInteracted || customPacketLoss) && (Number(customPacketLoss) < 1 || Number(customPacketLoss) > 100)
-                          ? 'Packet loss rate must be between 1% and 100%.'
+                        (hasInteracted || customPacketLoss) &&
+                        (Number(customPacketLoss) < L.packetLossMinPercent || Number(customPacketLoss) > L.packetLossMaxPercent)
+                          ? `Packet loss rate must be between ${L.packetLossMinPercent}% and ${L.packetLossMaxPercent}%.`
                           : undefined
                       }
-                      helperText="Percentage of dropped incoming/outgoing TCP packets (1 - 100%)"
+                      helperText={`Percentage of dropped incoming/outgoing TCP packets (${L.packetLossMinPercent} - ${L.packetLossMaxPercent}%)`}
                     />
                   </div>
                 )}
@@ -417,30 +429,23 @@ export function CreateExperimentPage() {
                       label="HTTP Status Code *"
                       value={customHttpCode}
                       onChange={(e) => setCustomHttpCode(e.target.value)}
-                      options={[
-                        { value: '400', label: '400 Bad Request' },
-                        { value: '404', label: '404 Not Found' },
-                        { value: '429', label: '429 Too Many Requests (Rate Limit)' },
-                        { value: '500', label: '500 Internal Server Error' },
-                        { value: '502', label: '502 Bad Gateway' },
-                        { value: '503', label: '503 Service Unavailable' },
-                        { value: '504', label: '504 Gateway Timeout' },
-                      ]}
+                      options={HTTP_ERROR_CODES}
                     />
                     <Input
                       label="Error Injection Rate (%) *"
                       type="number"
-                      min="1"
-                      max="100"
+                      min={L.httpErrorRateMinPercent}
+                      max={L.httpErrorRateMaxPercent}
                       step="5"
                       value={customErrorRate}
                       onChange={(e) => setCustomErrorRate(e.target.value)}
                       error={
-                        (hasInteracted || customErrorRate) && (Number(customErrorRate) < 1 || Number(customErrorRate) > 100)
-                          ? 'Rate must be between 1% and 100%.'
+                        (hasInteracted || customErrorRate) &&
+                        (Number(customErrorRate) < L.httpErrorRateMinPercent || Number(customErrorRate) > L.httpErrorRateMaxPercent)
+                          ? `Rate must be between ${L.httpErrorRateMinPercent}% and ${L.httpErrorRateMaxPercent}%.`
                           : undefined
                       }
-                      helperText="Percentage of responses returning status code (1 - 100%)"
+                      helperText={`Percentage of responses returning status code (${L.httpErrorRateMinPercent} - ${L.httpErrorRateMaxPercent}%)`}
                     />
                   </div>
                 )}
@@ -451,16 +456,13 @@ export function CreateExperimentPage() {
                       label="Resource Type *"
                       value={customResourceType}
                       onChange={(e) => setCustomResourceType(e.target.value)}
-                      options={[
-                        { value: 'CPU', label: 'CPU Core Utilization' },
-                        { value: 'Memory', label: 'RAM / Heap Pressure' },
-                      ]}
+                      options={RESOURCE_TYPES}
                     />
                     <Input
                       label="Pressure Intensity (%) *"
                       type="number"
-                      min="10"
-                      max="100"
+                      min={L.resourceIntensityMinPercent}
+                      max={L.resourceIntensityMaxPercent}
                       step="5"
                       value={customIntensity}
                       onChange={(e) => setCustomIntensity(e.target.value)}
@@ -480,11 +482,7 @@ export function CreateExperimentPage() {
                       label="Database Fault Mode *"
                       value={customDbIssue}
                       onChange={(e) => setCustomDbIssue(e.target.value)}
-                      options={[
-                        { value: 'Connection Pool Saturation', label: 'Connection Pool Saturation (Exhaust Max Connections)' },
-                        { value: 'Query Timeout', label: 'Query Execution Timeout (>3000ms Lock)' },
-                        { value: 'Table Lock Contention', label: 'Exclusive Table Lock Contention' },
-                      ]}
+                      options={DB_ISSUE_MODES}
                     />
                   </div>
                 )}
@@ -498,10 +496,10 @@ export function CreateExperimentPage() {
                   placeholder="Describe expected caller behavior, e.g.: Test whether API Gateway gracefully returns cached response when Order Service encounters 429 throttling."
                   error={
                     (hasInteracted || customHypothesis) && !customHypothesisValid
-                      ? 'Hypothesis must be at least 15 characters describing the expected outcome.'
+                      ? `Hypothesis must be at least ${L.minHypothesisLength} characters describing the expected outcome.`
                       : undefined
                   }
-                  helperText="Minimum 15 characters"
+                  helperText={`Minimum ${L.minHypothesisLength} characters`}
                 />
 
                 {/* Sandbox Checkbox */}
@@ -534,29 +532,24 @@ export function CreateExperimentPage() {
                 <Input
                   label="Duration (seconds) *"
                   type="number"
-                  min="1"
-                  max="600"
+                  min={L.customDurationMinSeconds}
+                  max={L.customDurationMaxSeconds}
                   step="10"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
                   error={
                     (hasInteracted || duration) && !customDurationValid
-                      ? 'Custom fault duration must be between 1 and 600 seconds.'
+                      ? `Custom fault duration must be between ${L.customDurationMinSeconds} and ${L.customDurationMaxSeconds} seconds.`
                       : undefined
                   }
-                  helperText="Maximum allowed duration: 600s (10 min)"
+                  helperText={`Maximum allowed duration: ${L.customDurationMaxSeconds}s (${L.customDurationMaxSeconds / 60} min)`}
                 />
               ) : (
                 <Select
                   label="Duration"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  options={[
-                    { value: '30', label: '30 seconds' },
-                    { value: '60', label: '60 seconds (Standard)' },
-                    { value: '90', label: '90 seconds' },
-                    { value: '120', label: '120 seconds' },
-                  ]}
+                  options={DURATION_PRESETS}
                 />
               )}
 
@@ -564,12 +557,7 @@ export function CreateExperimentPage() {
                 label="Severity"
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
-                options={[
-                  { value: 'Low', label: 'Low (Mild perturbation)' },
-                  { value: 'Medium', label: 'Medium (Intermittent degradation)' },
-                  { value: 'High', label: 'High (Total process outage)' },
-                  { value: 'Critical', label: 'Critical (Multi-node cascade)' },
-                ]}
+                options={SEVERITY_LEVELS}
               />
             </div>
 
@@ -649,7 +637,7 @@ export function CreateExperimentPage() {
             </div>
             <div className="flex justify-between">
               <span className="text-stone-400">Target Service:</span>
-              <span className="text-rose-600 font-semibold">{selectedTargetService?.name || 'Payment Service'}</span>
+              <span className="text-rose-600 font-semibold">{selectedTargetService?.name || 'Target Service'}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-stone-400">Fault Type:</span>

@@ -1,4 +1,6 @@
-const API_URL = '/api/v1/remediation';
+import API_BASE from '../config/apiConfig';
+
+const API_URL = `${API_BASE}/api/v1/remediation`;
 
 async function apiRequest(url, options = {}) {
   const response = await fetch(url, {
@@ -34,7 +36,7 @@ export const remediationService = {
       body: JSON.stringify({
         decision,
         notes: notes || '',
-        reviewerName: reviewerName || 'Alex Rivera (SRE)',
+        reviewerName: reviewerName || 'Anonymous Reviewer',
       }),
     });
   },

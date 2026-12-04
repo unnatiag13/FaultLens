@@ -209,7 +209,7 @@ export function ExperimentDetailsPage() {
             <span className="text-[10px] uppercase font-mono text-stone-400">Target Microservice</span>
             <p className="text-base font-bold text-stone-900 flex items-center justify-center gap-2">
               <Radio className="w-4 h-4 text-rose-500 animate-pulse" />
-              <span>{experiment?.targetServiceName || 'Payment Service'}</span>
+              <span>{experiment?.targetServiceName || 'Target Service'}</span>
             </p>
             <span className="text-xs text-rose-600 font-mono font-medium block">
               {experiment?.customFault

@@ -16,7 +16,8 @@ import {
   ShieldAlert,
   UserCheck,
   FileCode,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Sparkles
 } from 'lucide-react';
 
 export function RemediationPage() {
@@ -244,6 +245,54 @@ export function RemediationPage() {
         </div>
       </div>
 
+      {/* GEMINI AI INSIGHTS (only present when the backend key is configured) */}
+      {data?.aiEnhanced && data?.aiInsights && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-brand-primary" />
+                  AI-Generated Configuration Notes
+                </CardTitle>
+                <CardDescription>
+                  Produced by {data.aiInsights.model || 'Google Gemini'} for this specific fault and topology
+                </CardDescription>
+              </div>
+              <Badge variant="ai" size="sm">Gemini Enhanced</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {data.aiInsights.rationale && (
+              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed bg-gradient-to-br from-orange-50 to-amber-50 p-4 rounded-xl border border-orange-200">
+                {data.aiInsights.rationale}
+              </p>
+            )}
+
+            {Array.isArray(data.aiInsights.configurationNotes) && data.aiInsights.configurationNotes.length > 0 && (
+              <div className="space-y-2">
+                <span className="text-[10px] font-mono uppercase text-stone-400 font-semibold">Configuration Notes</span>
+                <ul className="space-y-1.5">
+                  {data.aiInsights.configurationNotes.map((note, idx) => (
+                    <li key={idx} className="text-xs text-stone-600 font-mono flex items-start gap-2 bg-stone-50 p-2.5 rounded-xl border border-stone-200">
+                      <span className="text-brand-primary shrink-0 mt-0.5">▸</span>
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {data.aiInsights.mttrNote && (
+              <div className="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+                <span className="text-[10px] font-mono uppercase text-brand-teal font-semibold block mb-1">Estimated MTTR Impact</span>
+                <p className="text-xs text-stone-700 leading-relaxed">{data.aiInsights.mttrNote}</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* SUGGESTED CODE PATCH DIFF VIEWER */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -251,6 +300,11 @@ export function RemediationPage() {
             <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
               <FileCode className="w-4 h-4 text-brand-primary" />
               <span>Suggested Code Patch</span>
+              {data?.suggestedPatch?.patchSource === 'gemini' && (
+                <span className="text-[10px] font-mono uppercase bg-teal-50 border border-teal-200 text-brand-teal px-2 py-0.5 rounded-md font-semibold">
+                  Gemini Generated
+                </span>
+              )}
             </h3>
             <p className="text-xs text-stone-500 mt-0.5">
               Target File: <span className="font-mono text-stone-700">{data?.suggestedPatch?.targetFile}</span>

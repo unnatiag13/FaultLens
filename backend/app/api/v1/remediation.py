@@ -37,7 +37,9 @@ def _normalize_decision(raw_decision: str) -> tuple[str, str]:
     status_code=status.HTTP_200_OK,
     summary="Get RCA-derived code patch and review status for an experiment",
 )
-async def get_remediation(experiment_id: str):
+# Note: plain `def` so FastAPI runs this in the worker threadpool (blocking
+# engine + optional Gemini call).
+def get_remediation(experiment_id: str):
     return generate_code_patch(experiment_id)
 
 
@@ -47,7 +49,7 @@ async def get_remediation(experiment_id: str):
     status_code=status.HTTP_200_OK,
     summary="Get RCA-derived code patch (Query or Most Recent fallback)",
 )
-async def get_remediation_query(
+def get_remediation_query(
     experiment_id: Optional[str] = Query(None, description="Optional experiment ID"),
 ):
     if experiment_id:
@@ -84,7 +86,9 @@ async def submit_remediation_review(experiment_id: str, payload: ReviewSubmissio
         "decision": decision_label,
         "status": status_label,
         "notes": (payload.notes or "").strip(),
-        "reviewer": (payload.reviewerName or "Alex Rivera (SRE)").strip() or "Alex Rivera (SRE)",
+        # The signed-in engineer's name is provided by the frontend; this
+        # fallback only applies when the client omitted it.
+        "reviewer": (payload.reviewerName or "").strip() or "Anonymous Reviewer",
         "reviewedAt": datetime.now(timezone.utc).isoformat(),
     }
     store_instance.save_remediation_review(sanitized_id, record)

@@ -14,7 +14,7 @@ export function ReviewActionModal({
   const { user } = useAuth();
   const [decision, setDecision] = useState(initialDecision);
   const [notes, setNotes] = useState('');
-  const [reviewerName, setReviewerName] = useState(user?.name || 'Alex Rivera (SRE)');
+  const [reviewerName, setReviewerName] = useState(user?.name || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -106,7 +106,7 @@ export function ReviewActionModal({
           label="Reviewing Engineer"
           value={reviewerName}
           onChange={(e) => setReviewerName(e.target.value)}
-          placeholder="e.g. Alex Rivera (SRE)"
+          placeholder="e.g. Your Name (SRE)"
           required
         />
 

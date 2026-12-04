@@ -5,6 +5,7 @@ from app.api.v1.experiments import router as experiments_router
 from app.api.v1.docker_faults import router as docker_faults_router
 from app.api.v1.analysis import router as analysis_router, alias_router as analysis_alias_router
 from app.api.v1.remediation import router as remediation_router, alias_router as remediation_alias_router
+from app.api.v1.ai import router as ai_router
 
 app = FastAPI(
     title="FaultLens Backend API",
@@ -30,6 +31,7 @@ app.include_router(analysis_router)
 app.include_router(analysis_alias_router)
 app.include_router(remediation_router)
 app.include_router(remediation_alias_router)
+app.include_router(ai_router)
 
 @app.get("/")
 async def root():

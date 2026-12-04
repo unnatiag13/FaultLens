@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 
 class SuggestedPatch(BaseModel):
@@ -9,6 +9,8 @@ class SuggestedPatch(BaseModel):
     beforeCode: str
     afterCode: str
     unifiedPatch: str
+    # "gemini" when the hardened code was model-generated, "template" otherwise
+    patchSource: str = "template"
 
 
 class ReviewRecord(BaseModel):
@@ -23,7 +25,7 @@ class ReviewRecord(BaseModel):
 class ReviewSubmissionRequest(BaseModel):
     decision: str
     notes: Optional[str] = ""
-    reviewerName: Optional[str] = "Alex Rivera (SRE)"
+    reviewerName: Optional[str] = ""
 
 
 class RemediationResponse(BaseModel):
@@ -43,4 +45,7 @@ class RemediationResponse(BaseModel):
     suggestedPatch: SuggestedPatch
     reviewStatus: str
     reviewDetails: Optional[ReviewRecord] = None
+    # Optional Gemini AI enrichment (present only when GEMINI_API_KEY is set)
+    aiEnhanced: bool = False
+    aiInsights: Optional[Dict[str, Any]] = None
 

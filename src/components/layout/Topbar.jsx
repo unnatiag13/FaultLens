@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import { experimentService } from '../../services/experimentService';
 
 export function Topbar({ setMobileOpen }) {
   const { applications, selectedApp, setSelectedAppId } = useApp();
@@ -23,35 +24,43 @@ export function Topbar({ setMobileOpen }) {
   const [appDropdownOpen, setAppDropdownOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [notifications, setNotifications] = useState([]);
 
-  const notifications = [
-    {
-      id: 'n1',
-      title: 'Payment Service Fault Active',
-      desc: 'Process SIGTERM injected in isolated sandbox.',
-      type: 'critical',
-      time: '12m ago',
-    },
-    {
-      id: 'n2',
-      title: 'Order Service Degraded',
-      desc: 'Cascade latency triggered 18.6% error rate.',
-      type: 'warning',
-      time: '10m ago',
-    },
-    {
-      id: 'n3',
-      title: 'Experiment trace available',
-      desc: 'Review the selected experiment and its dependency path.',
-      type: 'info',
-      time: 'Recent',
-    },
-  ];
+  // Notifications are derived from the user's real recent experiments —
+  // no placeholder alerts.
+  useEffect(() => {
+    let isMounted = true;
+    experimentService
+      .getExperiments()
+      .then((exps) => {
+        if (!isMounted || !Array.isArray(exps)) return;
+        setNotifications(
+          exps.slice(0, 3).map((exp) => ({
+            id: exp.id,
+            title:
+              exp.status === 'Running'
+                ? `${exp.targetServiceName || exp.name} Fault Active`
+                : `${exp.targetServiceName || exp.name} Experiment ${exp.status}`,
+            desc: `${exp.faultType} injection${
+              exp.status === 'Running' ? ' in isolated sandbox.' : ` — ${exp.result || 'completed'}.`
+            }`,
+            type: exp.status === 'Running' ? 'critical' : exp.severity === 'Critical' || exp.severity === 'High' ? 'warning' : 'info',
+            time: exp.date || 'Recent',
+          }))
+        );
+      })
+      .catch(() => {
+        if (isMounted) setNotifications([]);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/applications/${selectedApp?.id || 'app-ecommerce'}/graph?search=${encodeURIComponent(searchQuery)}`);
+      navigate(`/applications/${selectedApp?.id || ''}/graph?search=${encodeURIComponent(searchQuery)}`);
     }
   };
 
@@ -173,9 +182,14 @@ export function Topbar({ setMobileOpen }) {
               <div className="absolute right-0 mt-1.5 w-80 bg-white border border-stone-200 rounded-2xl shadow-elevated z-40 p-2 animate-fade-in">
                 <div className="px-2 py-1.5 flex items-center justify-between border-b border-stone-100">
                   <span className="text-xs font-semibold text-stone-700">Incident Signals</span>
-                  <span className="text-[10px] font-mono text-brand-primary bg-orange-50 px-1.5 py-0.5 rounded-md border border-orange-200">3 Active</span>
+                  <span className="text-[10px] font-mono text-brand-primary bg-orange-50 px-1.5 py-0.5 rounded-md border border-orange-200">{notifications.length} Recent</span>
                 </div>
                 <div className="py-1 space-y-1">
+                  {notifications.length === 0 && (
+                    <div className="p-3 text-xs text-stone-400 font-mono text-center">
+                      No experiment signals yet. Run a chaos test to see incident updates here.
+                    </div>
+                  )}
                   {notifications.map((n) => (
                     <div
                       key={n.id}
